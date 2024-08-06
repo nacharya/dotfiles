@@ -2,7 +2,7 @@
 [core]
 	editor = vim
 	excludesfile = ~/.gitignore
-	user = Nabin Acharya
+	user = Foo Bar
 	email = foo.bar@gmail.com
 [filter "lfs"]
 	smudge = git-lfs smudge -- %f
@@ -10,7 +10,7 @@
 	required = true
 	clean = git-lfs clean -- %f
 [user]
-	name = Nabin Acharya
+	name = Foo Bar
 	email = foo.bar@gmail.com
 [push]
 	default = matching
