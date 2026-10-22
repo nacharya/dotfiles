@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 
 if [ -d ~/.local/share/nvim ]; then
     echo "Removing ~/.local/share/nvim"

@@ -1,3 +1,14 @@
+-- Load private env vars (API keys etc.) before plugins initialise
+local env_file = vim.fn.expand("~/.config/xenv/.env")
+if vim.fn.filereadable(env_file) == 1 then
+  for line in io.lines(env_file) do
+    local key, value = line:match('^export%s+([%w_]+)="(.-)"')
+    if key and value then
+      vim.env[key] = value
+    end
+  end
+end
+
 require 'config.options'
 require 'config.keymaps'
 
@@ -23,12 +34,14 @@ vim.opt.rtp:prepend(lazypath)
 --  To update plugins you can run
 --    :Lazy update
 --
+-- Load autocmds (not auto-sourced since this isn't a LazyVim setup)
+require 'config.autocmds'
+
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
     require 'plugins.colortheme',
     require 'plugins.alpha',
     require 'plugins.oil',
-    require 'plugins.mini',
     require 'plugins.telescope',
     require 'plugins.markdown-preview',
     require 'plugins.nvim-lspconfig',
@@ -37,10 +50,14 @@ require('lazy').setup({
     require 'plugins.bufferline',
     require 'plugins.autocompletion',
     require 'plugins.gitsigns',
+    require 'plugins.conform',
     require 'plugins.lualine',
     require 'plugins.misc',
     require 'plugins.miscai',
 }, {
+    -- No installed plugin needs luarocks; disable to avoid the hererocks
+    -- bootstrap error in :checkhealth lazy.
+    rocks = { enabled = false },
     ui = {
         -- If you have a Nerd Font, set icons to an empty table which will use the
         -- default lazy.nvim defined Nerd Font icons otherwise define a unicode icons table

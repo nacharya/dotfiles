@@ -39,8 +39,7 @@ return {
       ---@param colors ColorScheme
       on_highlights = function(hl, c)
         hl.IblIndent = { fg = c.base03, nocombine = true }
-        hl.IndentBlanklineChar = { fg = c.blue, nocombine = true }
-        hl.IndentBlanklineContextChar = { fg = c.orange500, nocombine = true }
+        hl.IblScope = { fg = c.orange500, nocombine = true }
 
         local prompt = "#2d3149"
         hl.TelescopeNormal = {

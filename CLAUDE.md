@@ -47,11 +47,14 @@ make ruff-fix     # Auto-fix Python issues
 `~/.bash_profile` → `~/.config/xenv/xbashrc` → individual env scripts (goenv.sh, pyenv.sh, rustenv.sh, gitenv.sh, genai.sh, aliases)
 
 ### Neovim Setup (`config/nvim/`)
-Lua-based config using `lazy.nvim`. Key plugin categories:
-- LSP: `nvim-lspconfig`
-- AI: Copilot, CopilotChat, ChatGPT, Ollama, Avante, MCPHub
-- Navigation: Telescope, Treesitter
-- UI: catppuccin theme, alpha (startup), gitsigns
+Lua-based config using `lazy.nvim` (targets Neovim 0.12+). Key plugin categories:
+- LSP: `nvim-lspconfig` via the native `vim.lsp.config`/`vim.lsp.enable` API; completion with coq_nvim; formatting with conform.nvim
+- Treesitter: nvim-treesitter `main` branch (parser installer only; needs `tree-sitter` CLI) + built-in `vim.treesitter` highlighting, nvim-treesitter-textobjects
+- AI: Copilot, CodeCompanion (Gemini / LM Studio), claudecode.nvim (Claude Code IDE integration, `<leader>c…`)
+- Navigation: Telescope, Oil
+- UI: solarized-osaka theme, alpha (startup), lualine, bufferline, noice, gitsigns
+
+Language servers are external binaries (brew/rustup), not managed by Mason: lua-language-server, bash-language-server, python-lsp-server + ruff, tinymist, typescript 7 (`tsc --lsp`), gopls, clangd, rust-analyzer (`rustup component add rust-analyzer rust-src`).
 
 ### Tmux (`config/tmux/tmux.conf`)
 - Prefix: `Ctrl-A`

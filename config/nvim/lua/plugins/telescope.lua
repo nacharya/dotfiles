@@ -1,7 +1,6 @@
 -- Fuzzy Finder (files, lsp, etc)
 return {
     'nvim-telescope/telescope.nvim',
-    branch = '0.1.x',
     dependencies = {
         'nvim-lua/plenary.nvim',
         -- Fuzzy Finder Algorithm which requires local dependencies to be built.
@@ -36,11 +35,26 @@ return {
                         ['q'] = actions.close,
                     },
                 },
+                path_display = {
+                    filename_first = {
+                        reverse_directories = true,
+                    },
+                },
             },
             pickers = {
                 find_files = {
-                    file_ignore_patterns = { 'node_modules', '.git', '.venv' },
+                    -- Lua patterns: escape the dot so '.git' doesn't match e.g. 'digit'
+                    file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' },
                     hidden = true,
+                },
+                live_grep = {
+                    file_ignore_patterns = { 'node_modules/', '%.git/', '%.venv/' },
+                    additional_args = function(_)
+                        return { '--hidden' }
+                    end,
+                },
+                git_files = {
+                    previewer = false,
                 },
                 buffers = {
                     initial_mode = 'normal',
@@ -54,25 +68,11 @@ return {
                     },
                 },
             },
-            live_grep = {
-                file_ignore_patterns = { 'node_modules', '.git', '.venv' },
-                additional_args = function(_)
-                    return { '--hidden' }
-                end,
-            },
-            path_display = {
-                filename_first = {
-                    reverse_directories = true,
-                },
-            },
             extensions = {
                 fzf = {},
                 ['ui-select'] = {
                     require('telescope.themes').get_dropdown(),
                 },
-            },
-            git_files = {
-                previewer = false,
             },
         }
 

@@ -1,6 +1,7 @@
-# Using Neovim 
+# Using Neovim
 
-Let's check the verion we're in 
+Let's check the verion we're in
+
 ```lua
 :version
 NVIM v0.11.0-dev-608+g9d74dc3ac
@@ -16,45 +17,46 @@ Following are the list of core plugins we load by default
 `autocompletion.lua`: Use the `coq` plugin for code auto completion
 `bufferline.lua`: A tab line, and allow moving across buffers
 `chatgpt.lua`: ChatGPT integration <leader>-cgc and :ChatGPT <TAB>
-`colortheme.lua`: Color theme Solarized Osaka 
+`colortheme.lua`: Color theme Solarized Osaka
 `copilot-chat.lua`: GitHub Copilot integration, Accept suggestions with <C-l>
 `chatgpt.lua`: ChatGPT integration
 `indent-blankline.lua`: Indentation vertical line on the left in the Editor
 `nvim-lspconfig.lua`: Language Server Protocol integration for Rust, Go and Python3
 `lualine.lua`: Colors for Lua
-`misc.lua`: Miscellaneous plugins including LazyGit <leader>-lg and  which-key <leader> 
+`misc.lua`: Miscellaneous plugins including LazyGit <leader>-lg and which-key <leader>
 `oil.lua`: A File Explorer on a side with <leader>-e or in the front with <leader>-w
 `ollama.lua`: Make queries to Ollama LLMs
 `telescope.lua`: Fuzzy Finder for Files <leader>-sg , <leader>-/ , <leader>-? , <leader>-s then select
-`treesitter.lua`: Syntax highlighting and indentation based on language 
+`treesitter.lua`: Syntax highlighting and indentation based on language
 `mini.lua`: Plugin for changing text with brackets, quotes, etc
 `markdown-preview` : Markdown format and highlight
-`avante`: AI driven code assistant using OpenAI and Copilot 
-
+`avante`: AI driven code assistant using OpenAI and Copilot
 
 Once done run `:checkhealth`
 
-## Commonly used 
+## Commonly used
 
 ### File Management using `Oil`
 
-Fhortcut: <leader>-e  or <leader>-E or `-` 
-Regular File Management activity  with keys ( inside the float ) 
+Shortcut: <leader>-e or <leader>-E or `-`
+Regular File Management activity with keys ( inside the float )
 
-`g?`  Show default keymaps
+`g?` Show default keymaps
 
- `       :cd to the current oil directory
- ~       :cd to the current oil directory { scope = "tab" }
- gs      Change the sort order
- q       Close oil and restore original buffer
- g\      Jump to and from the trash for the current directory
- -       Navigate to the parent path
- _       Open oil in Neovim's current working directory
- <CR>    Open the entry under the cursor
- gx      Open the entry under the cursor in an external program
- <C-l>   Refresh current directory list
- g?      Show default keymaps
- g.      Toggle hidden files and directories
+` :cd to the current oil directory
+~ :cd to the current oil directory { scope = "tab" }
+gs Change the sort order
+q Close oil and restore original buffer
+g\ Jump to and from the trash for the current directory
+
+-       Navigate to the parent path
+
+_ Open oil in Neovim's current working directory
+<CR> Open the entry under the cursor
+gx Open the entry under the cursor in an external program
+<C-l> Refresh current directory list
+g? Show default keymaps
+g. Toggle hidden files and directories
 
 `g` will lead you to the `which-key` page and show you the compbinations
 
@@ -69,14 +71,12 @@ Some of the most commenly used language related ones are:
 
 ### Version Control
 
-
-`git` is a best version control tool that has come about after many years. 
+`git` is a best version control tool that has come about after many years.
 It is a distributed version control system that allows you to keep track
 of changes in your code and collaborate with others.
 
-A UI Application called `LazyGit` can be inoked and used within `Neovim` primarily 
+A UI Application called `LazyGit` can be inoked and used within `Neovim` primarily
 for version control using `git`
-
 
 ### Search File names, File content etc etc
 
@@ -84,6 +84,7 @@ for version control using `git`
 To get a list of commands available in `Telescope`, try `:Telescope builtin`
 
 Keys to most commonly used:
+
 - <leader>-sf : Search for files, Find files based on their names
 - <leader>-sg : Search for files, Find files based on their content -- live grep
 - <leader>-s/ : Search open files in the buffers for a pattern -- live grep
@@ -91,17 +92,16 @@ Keys to most commonly used:
 
 There are `git` related commands n `Telescope` but please use `LazyGit` instead
 
-
 ### Autocompletion with COQ
+
 `coq` is a code autocompletion plugin that allows you to get suggestions for code
 completion. It is a very powerful plugin that allows you suggestions that do tie
 in with GitHub Copilot and Analytics and Syntax checkers
 
 #### Copilot
 
-- Copolit: 
+- Copolit:
   - <C-l> : Accept suggestion from Copilot
-
 
 #### ChatGPT
 
@@ -115,7 +115,7 @@ in with GitHub Copilot and Analytics and Syntax checkers
   - <leader>-cgb : ChatGPT fix bugs
   - <leader>-cggc : ChatGPT Grammar Correction
 
-#### Ollama 
+#### Ollama
 
 - Ollama:
   - <leader>-oo: Ollama Query Main
@@ -125,22 +125,20 @@ in with GitHub Copilot and Analytics and Syntax checkers
 
 [MINI.NVIM](https://github.com/echasnovski/mini.nvim?tab=readme-ov-file)
 
-"Swiss Army knife" among Neovim plugins: it has many different independent tools 
+"Swiss Army knife" among Neovim plugins: it has many different independent tools
 (modules) suitable for most common tasks.
 
-'mini.nvim' contains many modules which is slightly daunting at first. All of them 
-can be used independently, one at a time. For easier exploration, here they are presented 
-in groups based on module's primary functionality (although some modules can fit in 
+'mini.nvim' contains many modules which is slightly daunting at first. All of them
+can be used independently, one at a time. For easier exploration, here they are presented
+in groups based on module's primary functionality (although some modules can fit in
 several groups).
-
-
 
 ##### Editing
 
 These modules improve your text editing experience. Start with 'mini.ai', 'mini.operators', and 'mini.surround'.
 
 | Module          | Description                           | Overview                             | Details                              |
-|-----------------|---------------------------------------|--------------------------------------|--------------------------------------|
+| --------------- | ------------------------------------- | ------------------------------------ | ------------------------------------ |
 | mini.ai         | Extend and create `a`/`i` textobjects | [README](readmes/mini-ai.md)         | [Help file](doc/mini-ai.txt)         |
 | mini.align      | Align text interactively              | [README](readmes/mini-align.md)      | [Help file](doc/mini-align.txt)      |
 | mini.comment    | Comment lines                         | [README](readmes/mini-comment.md)    | [Help file](doc/mini-comment.txt)    |
@@ -153,13 +151,12 @@ These modules improve your text editing experience. Start with 'mini.ai', 'mini.
 | mini.splitjoin  | Split and join arguments              | [README](readmes/mini-splitjoin.md)  | [Help file](doc/mini-splitjoin.txt)  |
 | mini.surround   | Surround actions                      | [README](readmes/mini-surround.md)   | [Help file](doc/mini-surround.txt)   |
 
-
 ##### Workflow
 
 These modules improve your general workflow. Start with 'mini.bracketed', 'mini.files', and 'mini.pick'.
 
 | Module         | Description                              | Overview                            | Details                             |
-|----------------|------------------------------------------|-------------------------------------|-------------------------------------|
+| -------------- | ---------------------------------------- | ----------------------------------- | ----------------------------------- |
 | mini.basics    | Common configuration presets             | [README](readmes/mini-basics.md)    | [Help file](doc/mini-basics.txt)    |
 | mini.bracketed | Go forward/backward with square brackets | [README](readmes/mini-bracketed.md) | [Help file](doc/mini-bracketed.txt) |
 | mini.bufremove | Remove buffers                           | [README](readmes/mini-bufremove.md) | [Help file](doc/mini-bufremove.txt) |
@@ -176,13 +173,12 @@ These modules improve your general workflow. Start with 'mini.bracketed', 'mini.
 | mini.sessions  | Session management                       | [README](readmes/mini-sessions.md)  | [Help file](doc/mini-sessions.txt)  |
 | mini.visits    | Track and reuse file system visits       | [README](readmes/mini-visits.md)    | [Help file](doc/mini-visits.txt)    |
 
-
 ##### Appearance
 
 These modules improve your Neovim appearance. Start with 'mini.hues', 'mini.icons', and 'mini.statusline'.
 
 | Module           | Description                          | Overview                              | Details                               |
-|------------------|--------------------------------------|---------------------------------------|---------------------------------------|
+| ---------------- | ------------------------------------ | ------------------------------------- | ------------------------------------- |
 | mini.animate     | Animate common Neovim actions        | [README](readmes/mini-animate.md)     | [Help file](doc/mini-animate.txt)     |
 | mini.base16      | Base16 colorscheme creation          | [README](readmes/mini-base16.md)      | [Help file](doc/mini-base16.txt)      |
 | mini.colors      | Tweak and save any color scheme      | [README](readmes/mini-colors.md)      | [Help file](doc/mini-colors.txt)      |
@@ -201,29 +197,24 @@ These modules improve your Neovim appearance. Start with 'mini.hues', 'mini.icon
 ##### Other Miscellaneous
 
 | Module     | Description                | Overview                        | Details                         |
-|------------|----------------------------|---------------------------------|---------------------------------|
+| ---------- | -------------------------- | ------------------------------- | ------------------------------- |
 | mini.doc   | Generate Neovim help files | [README](readmes/mini-doc.md)   | [Help file](doc/mini-doc.txt)   |
 | mini.fuzzy | Fuzzy matching             | [README](readmes/mini-fuzzy.md) | [Help file](doc/mini-fuzzy.txt) |
 | mini.test  | Test Neovim plugins        | [README](readmes/mini-test.md)  | [Help file](doc/mini-test.txt)  |
 
-
-
-
-
 ## New Ones
 
 Need to review and install [Copilot-Chat](https://github.com/CopilotC-Nvim/CopilotChat.nvim)
-works to some extent but `Copilot` itself is not working well in the new 
+works to some extent but `Copilot` itself is not working well in the new
 Neovim versions
 
 Switched to `avante` temporarily
 
+## Revisions needed
 
-## Revisions needed 
+`:checkhealth` will denote all teh deprecated items and Warnings!!
 
-`:checkhealth` will denote all teh deprecated items and Warnings!! 
-
-As of writing this document, 
+As of writing this document,
 
 vim.deprecated: require("vim.deprecated.health").check()
 

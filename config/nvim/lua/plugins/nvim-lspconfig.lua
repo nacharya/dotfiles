@@ -1,15 +1,18 @@
 return {
     "neovim/nvim-lspconfig",
+    lazy = false,
 
     -- How to add an LSP for a specific programming language?
-    -- 1. Use `:Mason` to install the corresponding LSP.
-    -- 2. Add the configuration below. The syntax is `lspconfig.<name>.setup(...)`
+    -- 1. Install the language server binary (brew, npm, cargo, ...).
+    -- 2. Add its <name> to the vim.lsp.enable list below, plus a vim.lsp.config(<name>, ...)
+    --    call if it needs custom settings. Servers whose binary isn't on $PATH are skipped.
     -- Hint (find <name> here): https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
+    -- See `:help lspconfig-nvim-0.11` for the vim.lsp.config/vim.lsp.enable API.
     config = function ()
-        -- Set different settings for different languages' LSP.
-        -- Support List: https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
-        local lspconfig = require("lspconfig")
+        -- No capabilities wrapper needed: coq v2 picks up LSP completions with
+        -- Neovim 0.12's default client capabilities.
 
+        -- clangd:
         -- Case 1. For CMake Users
         --     $ cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON .
         -- Case 2. For Bazel Users, use https://github.com/hedronvision/bazel-compile-commands-extractor
@@ -17,37 +20,20 @@ return {
         --     Place your compiler flags in the compile_flags.txt file, located in the root directory
         --     of your project. Each line in the file should contain a single compiler flag.
         -- src: https://clangd.llvm.org/installation#compile_commandsjson
-        lspconfig.clangd.setup({})
-        lspconfig.gopls.setup({
-            on_attach = on_attach, -- Define your on_attach function for actions like jumping to definitions
-            capabilities = capabilities,
-            cmd = { "gopls" }, -- This line specifies the command to launch the gopls server
+        vim.lsp.config("gopls", {
             filetypes = { "go", "gomod", "gowork", "gotmpl" }, -- This ensures gopls works with Go files
             settings = { -- Optional: Configure gopls settings
                 --  e.g., format on save, etc.
             },
         })
-        lspconfig.bashls.setup({})
-        lspconfig.rust_analyzer.setup({ })
-        lspconfig.hls.setup({})
-        lspconfig.ocamllsp.setup({})
-        lspconfig.ruby_lsp.setup({})
-        -- src: https://docs.astral.sh/ruff/editors/setup/#neovim
-        lspconfig.ruff.setup({})
-        lspconfig.ts_ls.setup({})
-        lspconfig.elixirls.setup({})
-        lspconfig.tinymist.setup({
+        vim.lsp.config("tinymist", {
             settings = {
                 formatterMode = "typstyle",
                 exportPdf = "onType",
                 semanticTokens = "disable",
             },
         })
-        lspconfig.pylsp.setup({
-            on_attach = on_attach,
-            capabilities = capabilities,
-            cmd = { "pylsp" }, -- This line specifies the command to launch the python-lsp-server
-            filetypes = { "python" }, -- This ensures python-lsp-server works with Python files
+        vim.lsp.config("pylsp", {
             settings = {
                 -- configure plugins in pylsp
                 pylsp = {
@@ -59,7 +45,7 @@ return {
                 },
             },
         })
-        lspconfig.lua_ls.setup({
+        vim.lsp.config("lua_ls", {
             settings = {
                 Lua = {
                     runtime = {
@@ -80,6 +66,24 @@ return {
                     },
                 },
             },
+        })
+
+        vim.lsp.enable({
+            "clangd",
+            "gopls",
+            "bashls",
+            "rust_analyzer",
+            "hls",
+            "ocamllsp",
+            "ruby_lsp",
+            -- src: https://docs.astral.sh/ruff/editors/setup/#neovim
+            "ruff",
+            -- TypeScript 7's native `tsc --lsp` (ts_ls needs the pre-7 JS tsserver)
+            "tsc",
+            "elixirls",
+            "tinymist",
+            "pylsp",
+            "lua_ls",
         })
     end
 }

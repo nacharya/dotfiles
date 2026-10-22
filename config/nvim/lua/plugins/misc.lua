@@ -43,17 +43,13 @@ return {
   },
   {
     -- high-performance color highlighter
-    'norcalli/nvim-colorizer.lua',
+    -- Maintained drop-in fork; the original norcalli/* is unmaintained and
+    -- calls the removed vim.tbl_flatten (deprecation warning on Nvim 0.12+).
+    'catgoose/nvim-colorizer.lua',
+    event = 'BufReadPre',
     config = function()
       require('colorizer').setup()
     end,
-  },
-  -- add this to your lua/plugins.lua, lua/plugins/init.lua,  or the file you keep your other plugins:
-  {
-    'numToStr/Comment.nvim',
-    opts = {
-        -- add any options here
-    }
   },
   -- nvim v0.8.0
   {
@@ -81,34 +77,45 @@ return {
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
-      { "MeanderingProgrammer/render-markdown.nvim", ft = { "markdown", "codecompanion" } },
+      {
+        "MeanderingProgrammer/render-markdown.nvim",
+        ft = { "markdown", "codecompanion" },
+        -- latex parser/utftex aren't installed; disable to avoid health warnings
+        opts = { latex = { enabled = false } },
+      },
     },
     opts = {
       adapters = {
-        anthropic = function()
-          return require("codecompanion.adapters").extend("anthropic", {
-            schema = {
-              model = { default = "claude-sonnet-4-20250514" },
-            },
-          })
-        end,
-        gemini = function()
-          return require("codecompanion.adapters").extend("gemini", {
-            schema = {
-              model = { default = "gemini-2.0-flash" },
-            },
-          })
-        end,
+        http = {
+          gemini = function()
+            return require("codecompanion.adapters").extend("gemini", {
+              schema = {
+                model = { default = "gemini-2.5-flash" },
+              },
+            })
+          end,
+          lmstudio = function()
+            return require("codecompanion.adapters").extend("openai", {
+              url = "http://localhost:1234/v1/chat/completions",
+              env = {
+                api_key = "lm-studio",
+              },
+              schema = {
+                model = { default = "google/gemma-4-26b-a4b" },
+              },
+            })
+          end,
+        },
       },
-      strategies = {
-        chat    = { adapter = "anthropic" },
-        inline  = { adapter = "anthropic" },
-        agent   = { adapter = "anthropic" },
+      interactions = {
+        chat    = { adapter = "gemini" },
+        inline  = { adapter = "gemini" },
+        cmd     = { adapter = "gemini" },
       },
     },
   },
     {
-      "echasnovski/mini.diff",
+      "nvim-mini/mini.diff",
       config = function()
         local diff = require("mini.diff")
         diff.setup({

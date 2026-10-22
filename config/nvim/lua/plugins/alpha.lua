@@ -51,7 +51,7 @@ return {
 	dashboard.button("q", "󰗼   Quit", ":qa<CR>"),
     }
 
-    function centerText(text, width)
+    local function centerText(text, width)
 	local totalPadding = width - #text
 	local leftPadding = math.floor(totalPadding / 2)
 	local rightPadding = totalPadding - leftPadding

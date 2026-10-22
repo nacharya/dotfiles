@@ -83,8 +83,8 @@ vim.keymap.set('v', '<', '<gv', opts)
 vim.keymap.set('v', '>', '>gv', opts)
 
 -- Move text up and down
-vim.keymap.set('v', '<A-j>', ':m .+1<CR>==', opts)
-vim.keymap.set('v', '<A-k>', ':m .-2<CR>==', opts)
+vim.keymap.set('v', '<A-j>', ":m '>+1<CR>gv=gv", opts)
+vim.keymap.set('v', '<A-k>', ":m '<-2<CR>gv=gv", opts)
 
 -- Keep last yanked when pasting
 vim.keymap.set('v', 'p', '"_dP', opts)
@@ -101,18 +101,19 @@ local diagnostics_active = true
 
 vim.keymap.set('n', '<leader>do', function()
   diagnostics_active = not diagnostics_active
-
-  if diagnostics_active then
-    vim.diagnostic.enable(0)
-  else
-    vim.diagnostic.disable(0)
-  end
+  -- 0.10+: vim.diagnostic.enable takes a boolean; disable() is removed
+  vim.diagnostic.enable(diagnostics_active)
 end)
 
 
 -- Diagnostic keymaps
-vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Go to previous diagnostic message' })
-vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = 'Go to next diagnostic message' })
+-- 0.11+: goto_prev/goto_next are deprecated in favour of vim.diagnostic.jump
+vim.keymap.set('n', '[d', function()
+  vim.diagnostic.jump { count = -1, float = true }
+end, { desc = 'Go to previous diagnostic message' })
+vim.keymap.set('n', ']d', function()
+  vim.diagnostic.jump { count = 1, float = true }
+end, { desc = 'Go to next diagnostic message' })
 vim.keymap.set('n', '<leader>d', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostics list' })
 
@@ -120,13 +121,11 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagn
 vim.keymap.set('n', '<leader>ss', ':mksession! .session.vim<CR>', { noremap = true, silent = false })
 vim.keymap.set('n', '<leader>sl', ':source .session.vim<CR>', { noremap = true, silent = false })
 
--- Claude Code (claude-code.nvim) — toggle terminal
-vim.keymap.set('n', '<leader>cc', ':ClaudeCode<CR>', { noremap = true, silent = true, desc = 'Toggle Claude Code' })
-
 -- CodeCompanion (multi-adapter AI chat/inline)
-vim.keymap.set('n', '<leader>acc', ':CodeCompanionChat<CR>', { noremap = true, silent = false, desc = 'AI chat' })
 vim.keymap.set({ 'n', 'v' }, '<leader>aca', ':CodeCompanionActions<CR>', { noremap = true, silent = false, desc = 'AI actions' })
 vim.keymap.set({ 'n', 'v' }, '<leader>ai', ':CodeCompanion<CR>', { noremap = true, silent = false, desc = 'AI inline' })
+vim.keymap.set('n', '<leader>CCG', ':CodeCompanionChat gemini<CR>', { noremap = true, silent = true, desc = 'CodeCompanion chat (Gemini)' })
+vim.keymap.set('n', '<leader>CCL', ':CodeCompanionChat lmstudio<CR>', { noremap = true, silent = true, desc = 'CodeCompanion chat (LM Studio / Gemma4)' })
 
 
 -- Oil for File Explorer and management

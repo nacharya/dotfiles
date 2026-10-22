@@ -1,23 +1,45 @@
 return {
   {
-    "epwalsh/obsidian.nvim",
-    version = "*",
-    lazy = true,
-    ft = "markdown",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-    },
+    "github/copilot.vim",
+    lazy = false,
+    config = function()
+      -- Disable default Tab mapping so it doesn't conflict with completion
+      vim.g.copilot_no_tab_map = true
+      -- Accept suggestion with Ctrl+J (like VS Code's Tab accept)
+      vim.keymap.set("i", "<C-j>", 'copilot#Accept("\\<CR>")', {
+        expr = true,
+        replace_keycodes = false,
+        desc = "Copilot: Accept suggestion",
+      })
+      -- Cycle suggestions (<C-[> is the same byte as <Esc>, so use Alt instead)
+      vim.keymap.set("i", "<M-]>", "<Plug>(copilot-next)", { desc = "Copilot: Next suggestion" })
+      vim.keymap.set("i", "<M-[>", "<Plug>(copilot-previous)", { desc = "Copilot: Previous suggestion" })
+      -- Dismiss suggestion
+      vim.keymap.set("i", "<C-e>", "<Plug>(copilot-dismiss)", { desc = "Copilot: Dismiss suggestion" })
+    end,
+  },
+  {
+    -- Claude Code IDE integration: runs the `claude` CLI in a split and speaks the
+    -- same protocol as the VS Code extension (selection context, diff review, /ide).
+    "coder/claudecode.nvim",
+    -- Load at startup so the IDE server is up for `/ide` from an external `claude`
+    lazy = false,
     opts = {
-      workspaces = {
-        {
-          name = "personal",
-          path = "~/Workspace/nabin/onotes",
-        },
-        {
-          name = "work",
-          path = "~/Workspace/OpenDrives/NotesVault",
-        },
+      terminal = {
+        provider = "native", -- built-in :terminal, no snacks.nvim dependency
+        split_side = "right",
+        split_width_percentage = 0.4,
       },
+    },
+    keys = {
+      { "<leader>cc", "<cmd>ClaudeCode<cr>", desc = "Claude: Toggle" },
+      { "<leader>cf", "<cmd>ClaudeCodeFocus<cr>", desc = "Claude: Focus" },
+      { "<leader>cr", "<cmd>ClaudeCode --resume<cr>", desc = "Claude: Resume session" },
+      { "<leader>cC", "<cmd>ClaudeCode --continue<cr>", desc = "Claude: Continue last session" },
+      { "<leader>cb", "<cmd>ClaudeCodeAdd %<cr>", desc = "Claude: Add buffer to context" },
+      { "<leader>cs", "<cmd>ClaudeCodeSend<cr>", mode = "v", desc = "Claude: Send selection" },
+      { "<leader>ca", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Claude: Accept diff" },
+      { "<leader>cd", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "Claude: Reject diff" },
     },
   },
   {
@@ -49,48 +71,8 @@ return {
     end,
     dependencies = {
       "MunifTanjim/nui.nvim",
+      -- Backend for noice's `notify` view (auto-detected when present).
+      "rcarriga/nvim-notify",
     },
-  },
-  {
-    "greggh/claude-code.nvim",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-    },
-    config = function()
-      require("claude-code").setup()
-    end,
-  },
-  {
-    "nomnivore/ollama.nvim",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-    },
-    cmd = { "Ollama", "OllamaModel", "OllamaServe", "OllamaServeStop" },
-    keys = {
-      {
-        "<leader>oo",
-        ":<c-u>lua require('ollama').prompt()<cr>",
-        desc = "ollama prompt",
-        mode = { "n", "v" },
-      },
-      {
-        "<leader>oG",
-        ":<c-u>lua require('ollama').prompt('Generate_Code')<cr>",
-        desc = "ollama Generate Code",
-        mode = { "n", "v" },
-      },
-    },
-    opts = {
-      model = "qwen3:30b",
-      url = "http://127.0.0.1:11434",
-      prompts = {
-        Sample_Prompt = {
-          prompt = "This is a sample prompt that receives $input and $sel(ection), among others.",
-          input_label = "> ",
-          model = "qwen3:30b",
-          action = "display",
-        }
-      }
-    }
   },
 }
