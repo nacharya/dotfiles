@@ -2,8 +2,6 @@
 [core]
 	editor = vim
 	excludesfile = ~/.gitignore
-	user = Foo Bar
-	email = foo.bar@gmail.com
 [filter "lfs"]
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
@@ -11,7 +9,8 @@
 	clean = git-lfs clean -- %f
 [user]
 	name = Foo Bar
-	email = foo.bar@gmail.com
+	# No email here: git falls back to $EMAIL, which xbashrc sets from
+	# MY_EMAIL in ~/.config/xenv/.env. Set user.email per repo to override.
 [push]
 	default = matching
 [color]

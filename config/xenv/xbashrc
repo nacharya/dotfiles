@@ -39,6 +39,11 @@ if [ -f ~/.config/xenv/.env ]; then
   . ~/.config/xenv/.env
 fi
 
+# Git author/committer email fallback (used when no user.email is configured)
+if [ -n "$MY_EMAIL" ]; then
+  export EMAIL="$MY_EMAIL"
+fi
+
 # --- AI / GenAI tools ---
 if [ -f ~/.config/xenv/genai.sh ]; then
   . ~/.config/xenv/genai.sh

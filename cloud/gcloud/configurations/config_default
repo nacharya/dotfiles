@@ -1,5 +1,4 @@
 [core]
-account = foo@bar.com
 project = tee-off
 
 [compute]
