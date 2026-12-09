@@ -5,12 +5,15 @@ development environment setup on Unix-like systems.
 
 ## Features
 
-- Zsh configuration with Oh My Zsh
-- Custom aliases and functions
-- Vim configuration with plugins
-- Git configuration
-- Tmux configuration
-- Useful scripts for development tasks
+- Bash environment (`xbashrc`, sourced from `~/.bash_profile`) that detects
+  macOS or Linux and sets up `PATH`, Homebrew and Docker via Colima
+- Language environments loaded from `env.sh` (git, Go, Python, Node.js, Rust,
+  protoc); run `showenv` to print the detected versions
+- Git prompt helpers and aliases (`gitenv.sh`)
+- Aliases (`aliases`) for Neovim, tmux sessions, TUI tools (lazydocker,
+  superfile, btop, ranger), Colima/Kubernetes and the `~/.nstd` Python venv
+- GenAI helpers (`genai.sh`) to test Gemini and Anthropic API keys
+- Secrets and machine-specific settings kept out of git in `.env`
 
 ## Environment
 
