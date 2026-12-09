@@ -1,4 +1,4 @@
-# Included from ~/.gitconfig for repos under ~/Workspace/nabin/ (includeIf).
+# Included from ~/.gitconfig for repos under ~/Workspace/nabin/ or ~/Workspace/nabs/ (includeIf).
 # Pushes as the personal GitHub account regardless of the active `gh` account.
 [credential "https://github.com"]
 	helper =
