@@ -2,3 +2,18 @@
 if [ -f ~/.config/xenv/xbashrc ]; then
     source ~/.config/xenv/xbashrc
 fi
+
+# get the starship prompt
+if command -v starship &>/dev/null; then
+    eval "$(starship init bash)"
+fi
+
+# Google Cloud SDK
+if [ -d "$HOME/Workspace/google-cloud-sdk/bin" ]; then
+    export PATH=${PATH}:$HOME/Workspace/google-cloud-sdk/bin
+fi
+
+# GNU make (Homebrew) ahead of macOS make 3.81
+if [ -d /opt/homebrew/opt/make/libexec/gnubin ]; then
+    export PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
+fi

@@ -1,6 +1,7 @@
 # xenv
 
-This is a simple collection of dot files and scripts for a simplepersonalized development environment setup on Unix-like systems.
+This is a simple collection of dot files and scripts for a simple personalized
+development environment setup on Unix-like systems.
 
 ## Features
 
@@ -18,7 +19,6 @@ used in this setup. Copy it to `.env` and modify the values as needed.
 
 By default, the setup taked the `.env` file
 
-
 ## Programming Language Support
 
 Following language environments are supported:
@@ -27,3 +27,4 @@ Following language environments are supported:
 - Python3
 - Go
 - Node.js
+

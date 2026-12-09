@@ -1,11 +1,16 @@
 # editor
 alias vim="nvim"
 
-# useful utilities
-alias ld="lazydocker"
+# Useful TUI Applications
 alias sf="spf" # superfile
-alias btop="btop"
+alias btop="btop" # system monitor
+alias ld="lazydocker" # docker management
 
+
+# python virtual environments
+alias make_nstd="python3 -m venv ~/.nstd; source ~/.nstd/bin/activate"
+alias activate_nstd="source ~/.nstd/bin/activate"
+alias deactivate_nstd="deactivate"
 
 # tmux
 alias tmls="tmux ls"
@@ -26,3 +31,6 @@ alias posting="uvx posting"
 
 # mcp inspector
 alias mcpjam="npx @mcpjam/inspector@latest"
+
+# edit the mcpo server list for Claude Desktop
+alias claude_mcp="vim ~/Library/Application\ Support/Claude/claude_desktop_config.json"

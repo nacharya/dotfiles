@@ -3,7 +3,8 @@
 # xbashrc — main shell environment, sourced from ~/.bash_profile
 
 # Terminal: make directory listings readable (default blue is too dark)
-LS_COLORS='di=0;35'; export LS_COLORS
+LS_COLORS='di=0;35'
+export LS_COLORS
 
 # --- Detect OS and architecture ---
 OS=$(uname -s)
@@ -27,13 +28,13 @@ fi
 # Linux
 if [ "$OS" == "Linux" ]; then
   echo "$OS $USER ${TERM_PROGRAM:-terminal} $MARCH"
-  export PATH=/usr/local/bin:$HOME/.local/bin:${PATH}
+  export PATH=/usr/local/bin:$HOME/.local/bin:${PATH}:~/Workspace/bin:~/go/bin
 fi
 
 # Sometimes Neovim fails with MallocStackLogging set
 unset MallocStackLogging
 
-# --- Environment defaults (non-secret) ---
+# --- Environment defaults + language environments (see env.sh) ---
 if [ -f ~/.config/xenv/env.sh ]; then
   . ~/.config/xenv/env.sh
 fi
@@ -58,16 +59,13 @@ if [ -f ~/.config/xenv/aliases ]; then
   . ~/.config/xenv/aliases
 fi
 
-# --- Language environments ---
-if [ -f ~/.config/xenv/gitenv.sh ]; then
-  . ~/.config/xenv/gitenv.sh
+# --- Personal / machine-specific (kept outside this repo) ---
+# Turbalance specific
+if [ -f ~/Workspace/nabin/env/aliases ]; then
+  . ~/Workspace/nabin/env/aliases
 fi
-if [ -f ~/.config/xenv/goenv.sh ]; then
-  . ~/.config/xenv/goenv.sh
-fi
-if [ -f ~/.config/xenv/pyenv.sh ]; then
-  . ~/.config/xenv/pyenv.sh
-fi
-if [ -f ~/.config/xenv/rustenv.sh ]; then
-  . ~/.config/xenv/rustenv.sh
+
+# Home lab access
+if [ -f ~/Workspace/nabin/env/access ]; then
+  . ~/Workspace/nabin/env/access
 fi

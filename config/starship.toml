@@ -28,9 +28,13 @@ $line_break$character"""
 
 add_newline = false
 
-right_format = ""
+right_format = """
+$cmd_duration\
+$status\
+$jobs\
+$battery"""
 
-scan_timeout = 55
+scan_timeout = 35
 command_timeout = 700
 
 palette = 'gruvbox_dark'
@@ -200,7 +204,7 @@ format = '[[ $symbol( $context) ](fg:#83a598 bg:color_muddy_green)]($style)'
 only_with_files = false
 
 [custom.docker_ctx]
-when = "which docker > /dev/null 2>&1"
+when = "command -v docker >/dev/null 2>&1 && { test -f Dockerfile || test -f docker-compose.yml || test -f docker-compose.yaml || test -f compose.yml || test -f compose.yaml; }"
 command = "docker context show 2>/dev/null"
 symbol = ""
 style = "bg:color_muddy_green"
@@ -213,6 +217,8 @@ format = '[[ $symbol( $environment) ](fg:color_fg0 bg:color_muddy_green)]($style
 
 [kubernetes]
 disabled = false
+detect_files = ['Chart.yaml', 'kustomization.yaml', 'skaffold.yaml', 'helmfile.yaml', 'Tiltfile', 'kubeconfig']
+detect_folders = ['k8s', 'manifests', '.helm']
 style = "bg:color_muddy_green"
 format = '[[ 󱃾 $context( \($namespace\)) ](fg:color_fg0 bg:color_muddy_green)]($style)'
 
