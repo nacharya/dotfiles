@@ -17,7 +17,7 @@ if [ "$OS" == "Darwin" ]; then
   export PATH=/opt/homebrew/bin:${PATH}
   export PATH=${PATH}:/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin
   BINPATH="${OS}_${MARCH}"
-  export PATH=$PATH:~/Workspace/bin/$BINPATH:~/go/bin
+  export PATH=$PATH:~/Workspace/bin/$BINPATH
   export PATH=$HOME/.local/bin:$PATH
 
   # Docker via Colima (binary not symlinked by brew, use opt path)
@@ -28,7 +28,7 @@ fi
 # Linux
 if [ "$OS" == "Linux" ]; then
   echo "$OS $USER ${TERM_PROGRAM:-terminal} $MARCH"
-  export PATH=/usr/local/bin:$HOME/.local/bin:${PATH}:~/Workspace/bin:~/go/bin
+  export PATH=/usr/local/bin:$HOME/.local/bin:${PATH}:~/Workspace/bin
 fi
 
 # Sometimes Neovim fails with MallocStackLogging set

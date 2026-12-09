@@ -23,7 +23,8 @@ alias tmrls='ls ~/.local/share/tmux/resurrect/'
 alias r="ranger"
 
 # colima / kubernetes
-alias cstart="colima start --arch aarch64 --vm-type=vz --mount-type virtiofs --cpu 2 --memory 4 --disk 100"
+# start the "docker" profile with its saved settings; DOCKER_HOST (xbashrc) points at its socket
+alias cstart="colima start docker"
 alias start_k8s="colima start --kubernetes"
 
 # http clients — install: uv tool install posting
