@@ -1,6 +1,12 @@
 # editor
 alias vim="nvim"
 
+# useful utilities
+alias ld="lazydocker"
+alias sf="spf" # superfile
+alias btop="btop"
+
+
 # tmux
 alias tmls="tmux ls"
 alias tmn="tmux new -s"
@@ -12,7 +18,7 @@ alias tmrls='ls ~/.local/share/tmux/resurrect/'
 alias r="ranger"
 
 # colima / kubernetes
-alias cstart="colima start --arch aarch64 --vm-type=vz --vz-rosetta --mount-type 9p"
+alias cstart="colima start --arch aarch64 --vm-type=vz --mount-type virtiofs --cpu 2 --memory 4 --disk 100"
 alias start_k8s="colima start --kubernetes"
 
 # http clients — install: uv tool install posting

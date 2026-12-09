@@ -18,6 +18,10 @@ if [ "$OS" == "Darwin" ]; then
   BINPATH="${OS}_${MARCH}"
   export PATH=$PATH:~/Workspace/bin/$BINPATH:~/go/bin
   export PATH=$HOME/.local/bin:$PATH
+
+  # Docker via Colima (binary not symlinked by brew, use opt path)
+  export PATH="/opt/homebrew/opt/docker/bin:$PATH"
+  export DOCKER_HOST="unix://$HOME/.colima/docker/docker.sock"
 fi
 
 # Linux

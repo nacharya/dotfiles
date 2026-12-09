@@ -5,6 +5,10 @@
 # GenAI API Keys
 export GEMINI_API_KEY=""
 export ANTHROPIC_API_KEY=""
+export OPENAI_API_KEY=""
+
+# default editor
+export EDITOR="nvim"
 
 # Identity — git uses this as the commit email when no user.email is set
 export MY_EMAIL=""

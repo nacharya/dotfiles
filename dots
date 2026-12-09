@@ -96,11 +96,8 @@ function show() {
 
 function install_base() {
     echo "base" $1
-    if [ ! -d ~/.config ]; then
-        mkdir -p ~/.config
-    else
-        cp -R ./config/* ~/.config
-    fi
+    mkdir -p ~/.config
+    cp -R ./config/* ~/.config
 
     if [ -f ~/.bash_profile ]; then
         # Only append if xbashrc is not already sourced
@@ -273,7 +270,7 @@ function backup() {
     	cp -R ~/.aws ~/.xbackup/
     fi
     if [ -d ~/.azure ]; then
-    	cp -R ~/.azure ~/.azure/
+    	cp -R ~/.azure ~/.xbackup/
     fi
 }
 
@@ -281,10 +278,15 @@ function restore() {
     echo "restore" $1 $2
     if [ ! -d ~/.xbackup ]; then
         echo "Please create a backup first "
+        exit 1
     fi
-    cp -R ~/.xbackup/.config ~/.config
-    cp -R ~/.xbackup/.aws ~/.aws/
-    cp -R ~/.xbackup/.azure ~/.azure/
+    # copy contents (trailing /.) so we don't end up with ~/.config/.config
+    for d in .config .aws .azure; do
+        if [ -d ~/.xbackup/$d ]; then
+            mkdir -p ~/$d
+            cp -R ~/.xbackup/$d/. ~/$d/
+        fi
+    done
 
 }
 

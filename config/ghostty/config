@@ -1,20 +1,15 @@
+# ghostty/config - Claude Code optimised configuration
+
+# Typography
 font-family = "FiraCode Nerd Font Mono"
 font-size = 20
 adjust-cell-height = 10%
 theme = catppuccin-mocha.conf
-bold-is-bright = true
-
-shell-integration-features = no-cursor,sudo,no-title
-cursor-style = bar
-cursor-style-blink = true
-
-mouse-hide-while-typing = true
-mouse-scroll-multiplier = 2
 
 # Window Behavior
 background-opacity = 0.9
-background-blur-radius = 20
-macos-titlebar-style=transparent
+background-blur = 20
+macos-titlebar-style = transparent
 window-padding-x = 10
 window-padding-y = 10
 window-padding-balance = true
@@ -22,13 +17,45 @@ window-save-state = always
 window-colorspace = "display-p3"
 background = 1C2021
 window-step-resize = false
-# foreground = d4be98
+quit-after-last-window-closed = true
 
-# keybindings
-keybind = cmd+s>r=reload_config
-keybind = cmd+s>x=close_surface
-keybind = cmd+s>n=new_window
+# Cursor
+cursor-style = bar
+cursor-style-blink = true
+cursor-opacity = 0.8
 
-# other
+# Mouse
+mouse-hide-while-typing = true
+mouse-scroll-multiplier = 2
 copy-on-select = clipboard
-clipboard-trim-trailing-spaces = true
+
+# Shell integration
+shell-integration = detect
+shell-integration-features = cursor,sudo,title
+
+# Performance
+scrollback-limit = 100000
+resize-overlay = never
+
+# Split keybindings - SAND pattern (Split, Across, Navigate, Destroy).
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down
+keybind = super+w=close_surface
+keybind = performable:ctrl+h=goto_split:left
+keybind = performable:ctrl+l=goto_split:right
+keybind = performable:ctrl+k=goto_split:top
+keybind = performable:ctrl+j=goto_split:bottom
+
+# Tab keybindings
+keybind = super+t=new_tab
+keybind = super+1=goto_tab:1
+keybind = super+2=goto_tab:2
+keybind = super+3=goto_tab:3
+keybind = super+4=goto_tab:4
+keybind = super+5=goto_tab:5
+
+# Quick terminal
+keybind = global:super+grave_accent=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-screen = main
+quick-terminal-animation-duration = 0.15
