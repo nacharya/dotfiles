@@ -2,6 +2,19 @@ return {
   {
     "github/copilot.vim",
     lazy = false,
+    init = function()
+      -- Run the language server bundled with the plugin instead of fetching it
+      -- via `npx`, and run it with a known-good system Node. A `node` earlier
+      -- on PATH (e.g. ~/.local/bin) may not be runnable on this OS, which makes
+      -- the client quit with exit code 126; `npx` would hit the same `node`.
+      vim.g.copilot_npx = false
+      for _, node in ipairs({ "/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node" }) do
+        if vim.fn.executable(node) == 1 then
+          vim.g.copilot_node_command = node
+          break
+        end
+      end
+    end,
     config = function()
       -- Disable default Tab mapping so it doesn't conflict with completion
       vim.g.copilot_no_tab_map = true
