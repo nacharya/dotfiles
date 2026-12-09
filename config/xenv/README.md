@@ -17,7 +17,7 @@ development environment setup on Unix-like systems.
 Please refer to the `dotenv.example` file for the list of environment variables
 used in this setup. Copy it to `.env` and modify the values as needed.
 
-By default, the setup taked the `.env` file
+By default, the setup loads `~/.config/xenv/.env` (sourced from `xbashrc`).
 
 ## Programming Language Support
 
@@ -27,4 +27,3 @@ Following language environments are supported:
 - Python3
 - Go
 - Node.js
-
