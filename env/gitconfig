@@ -53,3 +53,7 @@
 [url "https://github.com/"]
 	insteadOf = ssh://git@github.com/
 	insteadOf = git@github.com:
+# Repos under ~/Workspace/nabin/ push as the personal GitHub account
+# (config/git/personal.gitconfig, installed to ~/.config/git/ by `dots install base`).
+[includeIf "gitdir:~/Workspace/nabin/"]
+	path = ~/.config/git/personal.gitconfig

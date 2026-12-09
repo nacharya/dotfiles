@@ -1,0 +1,5 @@
+# Included from ~/.gitconfig for repos under ~/Workspace/nabin/ (includeIf).
+# Pushes as the personal GitHub account regardless of the active `gh` account.
+[credential "https://github.com"]
+	helper =
+	helper = "!f() { test \"$1\" = get && echo username=nacharya && echo \"password=$(gh auth token --user nacharya)\"; }; f"
