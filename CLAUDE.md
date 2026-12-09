@@ -14,8 +14,8 @@ Personal dotfiles repository managing development environment configurations for
 ./dots install base    # Copy configs to ~/.config/ (nvim, tmux, kitty, ranger, xenv)
 ./dots install cloud   # Copy cloud credentials to ~/.aws/, ~/.azure/, etc.
 ./dots show            # Display current configuration status
-./dots backup          # Backup current user configurations
-./dots restore         # Restore from backup
+./dots backup [base|cloud|all|list]   # Dated backup to ~/.xbackup/YYYYMMDD-HHMMSS/ (default: base)
+./dots restore [latest|<date>]        # Replace paths from a backup; snapshots current to <date>-pre-restore first
 ```
 
 ### Testing (Docker-based)

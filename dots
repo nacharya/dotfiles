@@ -7,8 +7,8 @@ function usage() {
     echo "         show"
     echo "         install"
     echo "         remove"
-    echo "         backup"
-    echo "         restore"
+    echo "         backup   [ base | cloud | all | list ]  -> ~/.xbackup/YYYYMMDD-HHMMSS/"
+    echo "         restore  [ latest | YYYYMMDD-HHMMSS ]"
     echo "Components:"
     echo "         cloud"
     echo "         base"
@@ -258,36 +258,155 @@ function remove() {
 
 }
 
+# Backups live in dated folders: ~/.xbackup/YYYYMMDD-HHMMSS/
+# mirroring $HOME (e.g. <backup>/.config/nvim, <backup>/.bash_profile).
+# A restore first snapshots the current files to <date>-pre-restore/.
+BACKUP_ROOT=~/.xbackup
+DOTS_DIR=$(cd "$(dirname "$0")" && pwd)
+
+# Paths (relative to $HOME) that each component manages
+function backup_paths() {
+    case $1 in
+        "base")
+            # everything `install base` puts in ~/.config, plus shell/git profiles
+            for p in "$DOTS_DIR"/config/*; do
+                echo ".config/$(basename "$p")"
+            done
+            echo ".bash_profile"
+            echo ".gitconfig"
+            ;;
+        "cloud")
+            echo ".aws"
+            echo ".azure"
+            ;;
+    esac
+}
+
+function all_backups() {
+    ls -1d "$BACKUP_ROOT"/[0-9]*-[0-9]* 2>/dev/null
+}
+
+# newest real backup (pre-restore snapshots are only used when named)
+function latest_backup() {
+    all_backups | grep -v -- '-pre-restore$' | tail -1
+}
+
+# top-level paths a backup holds, e.g. .config/nvim .gitconfig .aws
+function backup_contents() {
+    (cd "$1" && { find . -mindepth 1 -maxdepth 1 -not -name .config
+                  [ -d .config ] && find ./.config -mindepth 1 -maxdepth 1; } | sed 's#^\./##' | sort)
+}
+
+function list_backups() {
+    local b
+    if [ -z "$(all_backups)" ]; then
+        echo "No backups in $BACKUP_ROOT"
+        return
+    fi
+    for b in $(all_backups); do
+        echo "$(basename "$b")  $(du -sh "$b" | cut -f1)  $(backup_contents "$b" | tr '\n' ' ')"
+    done
+}
+
+# Copy the given components' paths into a new dated backup and verify it.
+# Prints the backup folder on success.
+function make_backup() {
+    local dest c p count=0
+    dest="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
+    if [ -e "$dest" ]; then
+        sleep 1
+        dest="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
+    fi
+    for c in "$@"; do
+        for p in $(backup_paths "$c"); do
+            if [ -e ~/"$p" ]; then
+                mkdir -p "$dest/$(dirname "$p")"
+                cp -Rp ~/"$p" "$dest/$p"
+                if ! diff -rq ~/"$p" "$dest/$p" >/dev/null 2>&1; then
+                    echo "Backup of ~/$p did not verify; left $dest for inspection" >&2
+                    return 1
+                fi
+                count=$((count + 1))
+            fi
+        done
+    done
+    if [ $count -eq 0 ]; then
+        echo "Nothing to back up for: $*" >&2
+        return 1
+    fi
+    echo "$dest"
+}
+
 function backup() {
-    echo "backup" $1 $2
-    if [ ! -d ~/.xbackup ]; then
-        mkdir -p ~/.xbackup
-    fi
-    if [ -d ~/.config ]; then
-    	cp -R ~/.config ~/.xbackup/
-    fi
-    if [ -d ~/.aws ]; then
-    	cp -R ~/.aws ~/.xbackup/
-    fi
-    if [ -d ~/.azure ]; then
-    	cp -R ~/.azure ~/.xbackup/
-    fi
+    local comp=${1:-base} dest
+    case $comp in
+        "base" | "cloud")
+            dest=$(make_backup "$comp") || exit 1
+            ;;
+        "all")
+            dest=$(make_backup base cloud) || exit 1
+            ;;
+        "list")
+            list_backups
+            return
+            ;;
+        -h | --help)
+            echo "backup [ base | cloud | all | list ]   (default: base)"
+            echo "  creates $BACKUP_ROOT/YYYYMMDD-HHMMSS/"
+            return
+            ;;
+        *)
+            echo "Unknown: $comp  (backup [ base | cloud | all | list ])" >&2
+            exit 1
+            ;;
+    esac
+    echo "Backed up $comp to $dest"
+    backup_contents "$dest" | sed 's#^#  ~/#'
 }
 
 function restore() {
-    echo "restore" $1 $2
-    if [ ! -d ~/.xbackup ]; then
-        echo "Please create a backup first "
+    local name=${1:-latest} src safety p paths
+    case $name in
+        -h | --help)
+            echo "restore [ latest | <YYYYMMDD-HHMMSS> ]   (default: latest)"
+            echo "  replaces each path held in the backup; current files are"
+            echo "  snapshotted to $BACKUP_ROOT/<date>-pre-restore first"
+            return
+            ;;
+        "latest" | "base")
+            src=$(latest_backup)
+            ;;
+        *)
+            src="$BACKUP_ROOT/$name"
+            ;;
+    esac
+    if [ -z "$src" ] || [ ! -d "$src" ]; then
+        echo "No backup found ($name). See: $0 backup list" >&2
         exit 1
     fi
-    # copy contents (trailing /.) so we don't end up with ~/.config/.config
-    for d in .config .aws .azure; do
-        if [ -d ~/.xbackup/$d ]; then
-            mkdir -p ~/$d
-            cp -R ~/.xbackup/$d/. ~/$d/
+    paths=$(backup_contents "$src")
+
+    # safety net: snapshot what is there now before replacing it
+    safety="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-pre-restore"
+    if [ -e "$safety" ]; then
+        sleep 1
+        safety="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-pre-restore"
+    fi
+    for p in $paths; do
+        if [ -e ~/"$p" ]; then
+            mkdir -p "$safety/$(dirname "$p")"
+            cp -Rp ~/"$p" "$safety/$p" || { echo "Could not snapshot ~/$p; nothing restored" >&2; exit 1; }
         fi
     done
+    [ -d "$safety" ] && echo "Current files saved to $safety"
 
+    for p in $paths; do
+        rm -rf ~/"$p"
+        mkdir -p ~/"$(dirname "$p")"
+        cp -Rp "$src/$p" ~/"$p"
+        echo "  restored ~/$p"
+    done
+    echo "Restored from $src"
 }
 
 UTIL=$(basename $0)

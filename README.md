@@ -47,8 +47,8 @@ Commands:
          show
          install
          remove
-         backup
-         restore
+         backup   [ base | cloud | all | list ]  -> ~/.xbackup/YYYYMMDD-HHMMSS/
+         restore  [ latest | YYYYMMDD-HHMMSS ]
 Components:
          cloud
          base
@@ -67,14 +67,26 @@ To install the base components
 % ./dots install base
 ```
 
-To create a backup of the base components
+To back up the installed base components (`~/.config/<each repo config>`,
+`~/.bash_profile`, `~/.gitconfig`) into a dated folder `~/.xbackup/YYYYMMDD-HHMMSS/`
 ```bash
-% ./dots backup base
+% ./dots backup            # same as: ./dots backup base
+% ./dots backup cloud      # ~/.aws, ~/.azure
+% ./dots backup all        # base + cloud
+% ./dots backup list       # show backups and what each holds
 ```
 
-To restore the base components
+To restore a backup (each path it holds is replaced; the current files are
+saved first to `~/.xbackup/<date>-pre-restore/`, so a restore can be undone)
 ```bash
-% ./dots restore base
+% ./dots restore                    # latest backup
+% ./dots restore 20261208-202010    # a specific one
+```
+
+For a fresh install: back up, remove, install, then copy back local-only
+files such as `~/.config/xenv/.env` from the backup
+```bash
+% ./dots backup && ./dots remove base && ./dots install base
 ```
 
 To remove the base components
