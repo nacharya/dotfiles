@@ -146,8 +146,13 @@ function install_pkg() {
   if [ $OS == "Linux" ]; then
     for p in ${PKGLIST}
     do
+      # apt's neovim is too old for config/nvim (needs 0.12+); install the release build instead
+      if [ "$p" == "neovim" ]; then
+        continue
+      fi
       sudo apt install $p -y
     done
+    ./env/install-nvim.sh
   fi
   rustup default stable
 }
