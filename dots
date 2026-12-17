@@ -94,10 +94,59 @@ function show() {
 }
 
 
+# Generate .luarc.json for lua-language-server from the local Neovim, so the
+# paths are right on every machine (Homebrew, /opt/nvim-linux-*, Docker).
+# Written to ~/.config/nvim (Neovim, or Claude Code started there) and to the
+# repo root (Claude Code started in this repo). Both are gitignored.
+function gen_luarc() {
+    if ! command -v nvim >/dev/null 2>&1; then
+        echo "gen_luarc: nvim not found, skipping .luarc.json"
+        return 0
+    fi
+    local rt data
+    rt=$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' -c q 2>/dev/null)
+    data=$(nvim --clean --headless -c 'lua io.write(vim.fn.stdpath("data"))' -c q 2>/dev/null)
+    if [ -z "$rt" ]; then
+        echo "gen_luarc: could not read VIMRUNTIME, skipping .luarc.json"
+        return 0
+    fi
+    # Homebrew reports the versioned Cellar path, which vanishes after
+    # `brew upgrade neovim`; use the stable opt/ link instead.
+    rt=$(printf '%s' "$rt" | sed -E 's#/Cellar/neovim/[^/]+/#/opt/neovim/#')
+
+    # $1 = target dir, $2 = path prefix of the nvim lua/ folder relative to $1
+    _write_luarc() {
+        cat > "$1/.luarc.json" <<EOF
+{
+  "\$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime": {
+    "version": "LuaJIT",
+    "path": ["$2lua/?.lua", "$2lua/?/init.lua"]
+  },
+  "diagnostics": { "globals": ["vim"] },
+  "workspace": {
+    "library": ["$rt", "\${3rd}/luv/library", "$data/lazy"],
+    "checkThirdParty": false
+  },
+  "telemetry": { "enable": false }
+}
+EOF
+        echo "gen_luarc: wrote $1/.luarc.json"
+    }
+
+    if [ -d ~/.config/nvim ]; then
+        _write_luarc ~/.config/nvim ""
+    fi
+    if [ -d ./config/nvim ]; then
+        _write_luarc "$(pwd)" "config/nvim/"
+    fi
+}
+
 function install_base() {
     echo "base" $1
     mkdir -p ~/.config
     cp -R ./config/* ~/.config
+    gen_luarc
 
     if [ -f ~/.bash_profile ]; then
         # Only append if xbashrc is not already sourced

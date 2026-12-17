@@ -54,7 +54,7 @@ Lua-based config using `lazy.nvim` (targets Neovim 0.12+). Key plugin categories
 - Navigation: Telescope, Oil
 - UI: solarized-osaka theme, alpha (startup), lualine, bufferline, noice, gitsigns
 
-Language servers are external binaries (brew/rustup), not managed by Mason: lua-language-server, bash-language-server, python-lsp-server + ruff, tinymist, typescript 7 (`tsc --lsp`), gopls, clangd, rust-analyzer (`rustup component add rust-analyzer rust-src`).
+Language servers are external binaries (brew/rustup), not managed by Mason: lua-language-server, bash-language-server, python-lsp-server + ruff, tinymist, typescript 7 (`tsc --lsp`), gopls, rust-analyzer (`rustup component add rust-analyzer rust-src`).
 
 ### Tmux (`config/tmux/tmux.conf`)
 - Prefix: `Ctrl-A`
