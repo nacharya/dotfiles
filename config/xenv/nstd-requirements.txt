@@ -1,0 +1,50 @@
+# General-purpose packages for the shared ~/.nstd venv (rebuild: rebuild_nstd).
+# Project-specific packages belong in that project's own venv (uv venv / uv sync).
+# Moved out 2026-12-17: circle-* wallets (StableWorkflow), icloudpd + piexif
+# (PhotoBackup), yfinance, transformers, scikit-learn, nltk, seaborn.
+
+# notebooks and data
+jupyter
+streamlit
+
+# dev and testing
+mypy
+ruff
+pytest-cov
+pytest-mock
+freezegun
+responses
+icecream
+watchdog
+GitPython
+
+# editor
+neovim
+pyvim
+
+# general libraries
+aenum
+aiofiles
+blinker
+cachetools
+croniter
+decorator
+feedparser
+frozendict
+keyring
+loguru
+logzero
+nest-asyncio
+pendulum
+rst2html5-tools
+tenacity
+toml
+
+# jsonschema format checkers (used by jupyter-events)
+fqdn
+isoduration
+jsonpointer
+rfc3987-syntax
+uri-template
+webcolors
+tinycss2

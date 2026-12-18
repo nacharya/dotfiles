@@ -8,7 +8,7 @@ alias ld="lazydocker" # docker management
 
 
 # python virtual environments
-alias make_nstd="python3 -m venv ~/.nstd; source ~/.nstd/bin/activate"
+alias make_nstd="rebuild_nstd"
 alias activate_nstd="source ~/.nstd/bin/activate"
 alias deactivate_nstd="deactivate"
 
