@@ -22,7 +22,14 @@ if [ "$OS" == "Darwin" ]; then
 
   # Docker via Colima (binary not symlinked by brew, use opt path)
   export PATH="/opt/homebrew/opt/docker/bin:$PATH"
-  export DOCKER_HOST="unix://$HOME/.colima/docker/docker.sock"
+  # point Docker at a colima docker-runtime profile's socket, if one exists
+  for _p in default docker; do
+    if [ -S "$HOME/.colima/$_p/docker.sock" ]; then
+      export DOCKER_HOST="unix://$HOME/.colima/$_p/docker.sock"
+      break
+    fi
+  done
+  unset _p
 fi
 
 # Linux

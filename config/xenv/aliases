@@ -23,9 +23,10 @@ alias tmrls='ls ~/.local/share/tmux/resurrect/'
 alias r="ranger"
 
 # colima / kubernetes
-# start the "docker" profile with its saved settings; DOCKER_HOST (xbashrc) points at its socket
-alias cstart="colima start docker"
-alias start_k8s="colima start --kubernetes"
+# start the k3s profile (containerd + Kubernetes): use kubectl (context colima-k3s),
+# or `colima nerdctl -p k3s --` for containers; it has no Docker socket
+alias cstart="colima start k3s"
+alias start_k8s="colima start k3s"
 
 # http clients — install: uv tool install posting
 alias posting="uvx posting"
