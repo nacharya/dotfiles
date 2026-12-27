@@ -4,13 +4,13 @@
 # Distro packages are too old for config/nvim (needs 0.12+): Debian 13 ships
 # 0.10, Ubuntu 24.04 ships 0.9.
 #
-# Usage: install-nvim.sh [version]    (default: NVIM_VERSION or v0.12.6)
+# Usage: install-nvim.sh [version]    (default: NVIM_VERSION or v0.13.0)
 # Installs to /opt/nvim-linux-<arch> and links /usr/local/bin/nvim.
 # Uses sudo when not running as root.
 
 set -euo pipefail
 
-VERSION="${1:-${NVIM_VERSION:-v0.12.6}}"
+VERSION="${1:-${NVIM_VERSION:-v0.13.0}}"
 
 case "$(uname -m)" in
   x86_64 | amd64) ARCH=x86_64 ;;

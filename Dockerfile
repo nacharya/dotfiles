@@ -41,7 +41,7 @@ RUN npm install -g @google/gemini-cli
 RUN apt-get install -y tmux fish kubectl kitty
 
 # neovim from the official release: apt's 0.10 is too old for config/nvim (needs 0.12+)
-ARG NVIM_VERSION=v0.12.6
+ARG NVIM_VERSION=v0.13.0
 COPY env/install-nvim.sh /tmp/install-nvim.sh
 RUN /tmp/install-nvim.sh "${NVIM_VERSION}" && rm /tmp/install-nvim.sh
 
