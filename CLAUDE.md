@@ -50,7 +50,7 @@ make ruff-fix     # Auto-fix Python issues
 Lua-based config using `lazy.nvim` (targets Neovim 0.12+). Key plugin categories:
 - LSP: `nvim-lspconfig` via the native `vim.lsp.config`/`vim.lsp.enable` API; completion with coq_nvim; formatting with conform.nvim
 - Treesitter: nvim-treesitter `main` branch (parser installer only; needs `tree-sitter` CLI) + built-in `vim.treesitter` highlighting, nvim-treesitter-textobjects
-- AI: Copilot, CodeCompanion (Gemini / LM Studio), claudecode.nvim (Claude Code IDE integration, `<leader>c…`)
+- AI: CodeCompanion (Gemini / LM Studio), claudecode.nvim (Claude Code IDE integration, `<leader>c…`)
 - Navigation: Telescope, Oil
 - UI: solarized-osaka theme, alpha (startup), lualine, bufferline, noice, gitsigns
 

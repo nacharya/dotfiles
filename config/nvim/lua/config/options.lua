@@ -4,6 +4,11 @@
 if vim.nonnil then
   vim.F.if_nil = vim.nonnil
 end
+-- Same for nvim-lspconfig and codecompanion, which still call vim.uri_from_bufnr
+-- (removed in 0.15).
+if vim.uri and vim.uri.from_buf then
+  vim.uri_from_bufnr = vim.uri.from_buf
+end
 
 vim.g.have_nerd_font = true -- Nerd Font glyphs are used throughout (lazy.nvim UI, lualine, alpha)
 vim.o.hlsearch = false -- Set highlight on search

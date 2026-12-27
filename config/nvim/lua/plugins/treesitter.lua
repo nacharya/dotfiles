@@ -12,7 +12,7 @@ return {
       -- No-op for parsers that are already installed; runs asynchronously.
       require('nvim-treesitter').install {
         'lua', 'python', 'javascript', 'typescript', 'vimdoc', 'vim',
-        'regex', 'rust', 'terraform', 'sql', 'dockerfile', 'toml', 'json',
+        'regex', 'rust', 'sql', 'dockerfile', 'toml', 'json',
         'java', 'groovy', 'go', 'gitignore', 'graphql', 'yaml', 'make',
         'cmake', 'markdown', 'markdown_inline', 'bash', 'tsx', 'css', 'html',
         'query', 'c',

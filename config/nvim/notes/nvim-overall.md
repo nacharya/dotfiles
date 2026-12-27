@@ -1,227 +1,179 @@
 # Using Neovim
 
-Let's check the verion we're in
+Last reviewed: 2026-12-27, on Neovim 0.13.0. Check yours with `:version`.
 
-```lua
-:version
-NVIM v0.11.0-dev-608+g9d74dc3ac
-Build type: RelWithDebInfo
-LuaJIT 2.1.1720049189
-```
+The leader key is `Space`.
 
-## Core plugins
+## Layout
 
-Following are the list of core plugins we load by default
+- `init.lua`: loads the options, keymaps and autocmds, then the plugins through `lazy.nvim`
+- `lua/config/`: `options.lua`, `keymaps.lua`, `autocmds.lua`
+- `lua/plugins/`: one file per plugin or group of plugins
 
-`alpha.lua` : The initial dashboard for Neovim -- Customized
-`autocompletion.lua`: Use the `coq` plugin for code auto completion
-`bufferline.lua`: A tab line, and allow moving across buffers
-`chatgpt.lua`: ChatGPT integration <leader>-cgc and :ChatGPT <TAB>
-`colortheme.lua`: Color theme Solarized Osaka
-`copilot-chat.lua`: GitHub Copilot integration, Accept suggestions with <C-l>
-`chatgpt.lua`: ChatGPT integration
-`indent-blankline.lua`: Indentation vertical line on the left in the Editor
-`nvim-lspconfig.lua`: Language Server Protocol integration for Rust, Go and Python3
-`lualine.lua`: Colors for Lua
-`misc.lua`: Miscellaneous plugins including LazyGit <leader>-lg and which-key <leader>
-`oil.lua`: A File Explorer on a side with <leader>-e or in the front with <leader>-w
-`ollama.lua`: Make queries to Ollama LLMs
-`telescope.lua`: Fuzzy Finder for Files <leader>-sg , <leader>-/ , <leader>-? , <leader>-s then select
-`treesitter.lua`: Syntax highlighting and indentation based on language
-`mini.lua`: Plugin for changing text with brackets, quotes, etc
-`markdown-preview` : Markdown format and highlight
-`avante`: AI driven code assistant using OpenAI and Copilot
+| File                    | What it sets up                                                             |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `alpha.lua`             | Start screen, customized                                                    |
+| `autocompletion.lua`    | Completion with `coq`                                                       |
+| `bufferline.lua`        | Tab line showing open buffers                                               |
+| `colortheme.lua`        | Solarized Osaka theme                                                       |
+| `conform.lua`           | Formatting, on save and on demand                                           |
+| `gitsigns.lua`          | Git change markers in the gutter                                            |
+| `indent-blankline.lua`  | Vertical indentation lines                                                  |
+| `lualine.lua`           | Status line                                                                 |
+| `markdown-preview.lua`  | Markdown preview in the browser                                             |
+| `misc.lua`              | LazyGit, fugitive, which-key, todo-comments, CodeCompanion, render-markdown |
+| `miscai.lua`            | Claude Code, and noice for messages and the command line                    |
+| `nvim-lspconfig.lua`    | Language servers                                                            |
+| `oil.lua`               | File explorer                                                               |
+| `telescope.lua`         | Fuzzy finder                                                                |
+| `treesitter.lua`        | Syntax parsers and textobjects                                              |
 
-Once done run `:checkhealth`
+## AI
 
-## Commonly used
+### Claude Code
 
-### File Management using `Oil`
+Runs the `claude` CLI in a split on the right, connected to Neovim.
 
-Shortcut: <leader>-e or <leader>-E or `-`
-Regular File Management activity with keys ( inside the float )
+| Key          | Mode   | What it does                               |
+| ------------ | ------ | ------------------------------------------ |
+| `<leader>cc` | normal | Open or hide Claude                        |
+| `<leader>cf` | normal | Jump to the Claude window                  |
+| `<leader>cr` | normal | Pick an earlier session to resume          |
+| `<leader>cC` | normal | Continue the last session                  |
+| `<leader>cb` | normal | Add the current file to Claude's context   |
+| `<leader>cs` | visual | Send the selected text                     |
+| `<leader>ca` | normal | Accept Claude's proposed change            |
+| `<leader>cd` | normal | Reject Claude's proposed change            |
 
-`g?` Show default keymaps
+- To leave the Claude window: `<C-\><C-n>`, then `<C-h>` to move left.
+- To connect a `claude` running in another terminal, type `/ide` in it.
+- `:ClaudeCodeStatus` shows the connection state.
 
-` :cd to the current oil directory
-~ :cd to the current oil directory { scope = "tab" }
-gs Change the sort order
-q Close oil and restore original buffer
-g\ Jump to and from the trash for the current directory
+### CodeCompanion
 
--       Navigate to the parent path
+Uses Gemini by default, or a local model through LM Studio.
 
-_ Open oil in Neovim's current working directory
-<CR> Open the entry under the cursor
-gx Open the entry under the cursor in an external program
-<C-l> Refresh current directory list
-g? Show default keymaps
-g. Toggle hidden files and directories
+| Key           | Mode           | What it does           |
+| ------------- | -------------- | ---------------------- |
+| `<leader>aca` | normal, visual | List of actions        |
+| `<leader>ai`  | normal, visual | Inline prompt          |
+| `<leader>CCG` | normal         | Chat using Gemini      |
+| `<leader>CCL` | normal         | Chat using LM Studio   |
 
-`g` will lead you to the `which-key` page and show you the compbinations
+## Files with Oil
 
-### Language related
+Open it with `-`, `<leader>e` or `<leader>E`. `<leader>~` opens the home directory.
 
-Some of the most commenly used language related ones are:
+Inside the Oil window:
 
-- rust-analyzer: Same as VSCode but extremely useful
-- gopls: Go language server
-- pyright: Python language server
-- markdown: Markdown language server
+| Key     | What it does                                   |
+| ------- | ---------------------------------------------- |
+| `g?`    | Show all keys                                  |
+| `<CR>`  | Open the entry under the cursor                |
+| `-`     | Go to the parent directory                     |
+| `_`     | Go to Neovim's current directory               |
+| `` ` `` | `:cd` to this directory                        |
+| `g~`    | `:cd` to this directory, for this tab only     |
+| `gs`    | Change the sort order                          |
+| `gx`    | Open in an external program                    |
+| `g.`    | Show or hide hidden files                      |
+| `g\`    | Switch to or from the trash                    |
+| `<C-l>` | Refresh                                        |
+| `q`     | Close                                          |
 
-### Version Control
+To rename, create or delete files, edit the listing like text and save it with `:w`.
 
-`git` is a best version control tool that has come about after many years.
-It is a distributed version control system that allows you to keep track
-of changes in your code and collaborate with others.
+## Search with Telescope
 
-A UI Application called `LazyGit` can be inoked and used within `Neovim` primarily
-for version control using `git`
+| Key                              | What it does                       |
+| -------------------------------- | ---------------------------------- |
+| `<leader>sf`                     | Find files by name                 |
+| `<leader>sg`                     | Search file contents               |
+| `<leader>sw`                     | Search for the word under the cursor |
+| `<leader>s/`                     | Search in open files               |
+| `<leader>/`                      | Search in the current file         |
+| `<leader><leader>`, `<leader>sb` | Open buffers                       |
+| `<leader>?`, `<leader>s.`        | Recent files                       |
+| `<leader>sy`                     | Symbols in the current file        |
+| `<leader>sd`                     | Diagnostics                        |
+| `<leader>sm`                     | Marks                              |
+| `<leader>sh`                     | Help pages                         |
+| `<leader>sr`                     | Reopen the last search             |
 
-### Search File names, File content etc etc
+`:Telescope builtin` lists everything else.
 
-`Telescope` is a fuzzy finder that allows you to search for files, file content,
-To get a list of commands available in `Telescope`, try `:Telescope builtin`
+## Git
 
-Keys to most commonly used:
+`<leader>lg` opens LazyGit, the main tool for version control here.
 
-- <leader>-sf : Search for files, Find files based on their names
-- <leader>-sg : Search for files, Find files based on their content -- live grep
-- <leader>-s/ : Search open files in the buffers for a pattern -- live grep
-- <leader>-/ : Search for a pattern in the current file
+| Key                        | What it does                                 |
+| -------------------------- | -------------------------------------------- |
+| `<leader>gs`               | Changed files                                |
+| `<leader>gf`               | Files tracked by git                         |
+| `<leader>gc`, `<leader>gC` | Commits for the repo, or for this file       |
+| `<leader>gb`               | Branches                                     |
 
-There are `git` related commands n `Telescope` but please use `LazyGit` instead
+## Code
 
-### Autocompletion with COQ
+### Language servers
 
-`coq` is a code autocompletion plugin that allows you to get suggestions for code
-completion. It is a very powerful plugin that allows you suggestions that do tie
-in with GitHub Copilot and Analytics and Syntax checkers
+A server is only turned on if its program is installed. Active on this machine: C/C++
+(`clangd`), Go (`gopls`), Rust (`rust-analyzer`), Python (`pylsp`, `ruff`), Lua
+(`lua_ls`), Bash (`bashls`), TypeScript/JavaScript (`tsc`) and Typst (`tinymist`).
 
-#### Copilot
+To add one, see the comments in `lua/plugins/nvim-lspconfig.lua`.
 
-- Copolit:
-  - <C-l> : Accept suggestion from Copilot
+| Key          | What it does                          |
+| ------------ | ------------------------------------- |
+| `grn`        | Rename                                |
+| `gra`        | Code actions                          |
+| `grr`        | References                            |
+| `gri`        | Implementation                        |
+| `grt`        | Type definition                       |
+| `]d`, `[d`   | Next or previous diagnostic           |
+| `<leader>d`  | Show the diagnostic on this line      |
+| `<leader>q`  | List diagnostics                      |
+| `<leader>td` | Turn diagnostics on or off            |
 
-#### ChatGPT
+### Formatting
 
-- ChatGPT:[Keys](https://github.com/jackMort/ChatGPT.nvim)
-  - <leader>-cg : ChatGPT Edit with instructions
-  - <leader>-cga : ChatGPT act as
-  - <leader>-cgc : ChatGPT complete code
-  - <leader>-cgo : Optimize Code
-  - <leader>-cgs : ChatGPT Summarize
-  - <leader>-cgx : ChatGPT Explain the Code
-  - <leader>-cgb : ChatGPT fix bugs
-  - <leader>-cggc : ChatGPT Grammar Correction
+Files are formatted on save. `<leader>f` formats now, and `<leader>sn` saves without
+formatting. `:ConformInfo` shows which formatter is used.
 
-#### Ollama
+### Moving and selecting by structure
 
-- Ollama:
-  - <leader>-oo: Ollama Query Main
-  - <leader>-os: Ollama Summarize
+| Key          | What it does                                      |
+| ------------ | ------------------------------------------------- |
+| `]m`, `[m`   | Next or previous function                         |
+| `]]`, `[[`   | Next or previous class                            |
+| `af`, `if`   | Around or inside a function (`vaf`, `dif`, ...)   |
+| `ac`, `ic`   | Around or inside a class                          |
+| `aa`, `ia`   | Around or inside a parameter                      |
+| `<leader>an` | Swap with the next parameter                      |
+| `<leader>ap` | Swap with the previous parameter                  |
 
-#### Mini
+## Windows, buffers and tabs
 
-[MINI.NVIM](https://github.com/echasnovski/mini.nvim?tab=readme-ov-file)
+| Key                              | What it does                         |
+| -------------------------------- | ------------------------------------ |
+| `<leader>v`, `<leader>h`         | Split vertically or horizontally     |
+| `<C-h>` `<C-j>` `<C-k>` `<C-l>`  | Move between splits                  |
+| Arrow keys                       | Resize the split                     |
+| `<leader>se`, `<leader>sx`       | Equalize splits, or close this one   |
+| `<Tab>`, `<S-Tab>`               | Next or previous buffer              |
+| `<leader>b`, `<leader>x`         | New buffer, or close this one        |
+| `<leader>to`, `<leader>tx`       | Open or close a tab                  |
+| `<leader>tn`, `<leader>tp`       | Next or previous tab                 |
+| `<leader>ss`, `<leader>sl`       | Save or load the session             |
 
-"Swiss Army knife" among Neovim plugins: it has many different independent tools
-(modules) suitable for most common tasks.
+Press `<leader>` and wait to see the available keys in which-key.
 
-'mini.nvim' contains many modules which is slightly daunting at first. All of them
-can be used independently, one at a time. For easier exploration, here they are presented
-in groups based on module's primary functionality (although some modules can fit in
-several groups).
+## Maintenance
 
-##### Editing
+- `:Lazy update` updates plugins, and `:Lazy restore` goes back to the versions in `lazy-lock.json`.
+- `:TSUpdate` updates the syntax parsers.
+- `:checkhealth` lists problems, and `:checkhealth vim.deprecated` lists deprecated calls.
 
-These modules improve your text editing experience. Start with 'mini.ai', 'mini.operators', and 'mini.surround'.
-
-| Module          | Description                           | Overview                             | Details                              |
-| --------------- | ------------------------------------- | ------------------------------------ | ------------------------------------ |
-| mini.ai         | Extend and create `a`/`i` textobjects | [README](readmes/mini-ai.md)         | [Help file](doc/mini-ai.txt)         |
-| mini.align      | Align text interactively              | [README](readmes/mini-align.md)      | [Help file](doc/mini-align.txt)      |
-| mini.comment    | Comment lines                         | [README](readmes/mini-comment.md)    | [Help file](doc/mini-comment.txt)    |
-| mini.completion | Completion and signature help         | [README](readmes/mini-completion.md) | [Help file](doc/mini-completion.txt) |
-| mini.keymap     | Special key mappings                  | [README](readmes/mini-keymap.md)     | [Help file](doc/mini-keymap.txt)     |
-| mini.move       | Move any selection in any direction   | [README](readmes/mini-move.md)       | [Help file](doc/mini-move.txt)       |
-| mini.operators  | Text edit operators                   | [README](readmes/mini-operators.md)  | [Help file](doc/mini-operators.txt)  |
-| mini.pairs      | Autopairs                             | [README](readmes/mini-pairs.md)      | [Help file](doc/mini-pairs.txt)      |
-| mini.snippets   | Manage and expand snippets            | [README](readmes/mini-snippets.md)   | [Help file](doc/mini-snippets.txt)   |
-| mini.splitjoin  | Split and join arguments              | [README](readmes/mini-splitjoin.md)  | [Help file](doc/mini-splitjoin.txt)  |
-| mini.surround   | Surround actions                      | [README](readmes/mini-surround.md)   | [Help file](doc/mini-surround.txt)   |
-
-##### Workflow
-
-These modules improve your general workflow. Start with 'mini.bracketed', 'mini.files', and 'mini.pick'.
-
-| Module         | Description                              | Overview                            | Details                             |
-| -------------- | ---------------------------------------- | ----------------------------------- | ----------------------------------- |
-| mini.basics    | Common configuration presets             | [README](readmes/mini-basics.md)    | [Help file](doc/mini-basics.txt)    |
-| mini.bracketed | Go forward/backward with square brackets | [README](readmes/mini-bracketed.md) | [Help file](doc/mini-bracketed.txt) |
-| mini.bufremove | Remove buffers                           | [README](readmes/mini-bufremove.md) | [Help file](doc/mini-bufremove.txt) |
-| mini.clue      | Show next key clues                      | [README](readmes/mini-clue.md)      | [Help file](doc/mini-clue.txt)      |
-| mini.deps      | Plugin manager                           | [README](readmes/mini-deps.md)      | [Help file](doc/mini-deps.txt)      |
-| mini.diff      | Work with diff hunks                     | [README](readmes/mini-diff.md)      | [Help file](doc/mini-diff.txt)      |
-| mini.extra     | Extra 'mini.nvim' functionality          | [README](readmes/mini-extra.md)     | [Help file](doc/mini-extra.txt)     |
-| mini.files     | Navigate and manipulate file system      | [README](readmes/mini-files.md)     | [Help file](doc/mini-files.txt)     |
-| mini.git       | Git integration                          | [README](readmes/mini-git.md)       | [Help file](doc/mini-git.txt)       |
-| mini.jump      | Jump to next/previous single character   | [README](readmes/mini-jump.md)      | [Help file](doc/mini-jump.txt)      |
-| mini.jump2d    | Jump within visible lines                | [README](readmes/mini-jump2d.md)    | [Help file](doc/mini-jump2d.txt)    |
-| mini.misc      | Miscellaneous functions                  | [README](readmes/mini-misc.md)      | [Help file](doc/mini-misc.txt)      |
-| mini.pick      | Pick anything                            | [README](readmes/mini-pick.md)      | [Help file](doc/mini-pick.txt)      |
-| mini.sessions  | Session management                       | [README](readmes/mini-sessions.md)  | [Help file](doc/mini-sessions.txt)  |
-| mini.visits    | Track and reuse file system visits       | [README](readmes/mini-visits.md)    | [Help file](doc/mini-visits.txt)    |
-
-##### Appearance
-
-These modules improve your Neovim appearance. Start with 'mini.hues', 'mini.icons', and 'mini.statusline'.
-
-| Module           | Description                          | Overview                              | Details                               |
-| ---------------- | ------------------------------------ | ------------------------------------- | ------------------------------------- |
-| mini.animate     | Animate common Neovim actions        | [README](readmes/mini-animate.md)     | [Help file](doc/mini-animate.txt)     |
-| mini.base16      | Base16 colorscheme creation          | [README](readmes/mini-base16.md)      | [Help file](doc/mini-base16.txt)      |
-| mini.colors      | Tweak and save any color scheme      | [README](readmes/mini-colors.md)      | [Help file](doc/mini-colors.txt)      |
-| mini.cursorword  | Autohighlight word under cursor      | [README](readmes/mini-cursorword.md)  | [Help file](doc/mini-cursorword.txt)  |
-| mini.hipatterns  | Highlight patterns in text           | [README](readmes/mini-hipatterns.md)  | [Help file](doc/mini-hipatterns.txt)  |
-| mini.hues        | Generate configurable color scheme   | [README](readmes/mini-hues.md)        | [Help file](doc/mini-hues.txt)        |
-| mini.icons       | Icon provider                        | [README](readmes/mini-icons.md)       | [Help file](doc/mini-icons.txt)       |
-| mini.indentscope | Visualize and work with indent scope | [README](readmes/mini-indentscope.md) | [Help file](doc/mini-indentscope.txt) |
-| mini.map         | Window with buffer text overview     | [README](readmes/mini-map.md)         | [Help file](doc/mini-map.txt)         |
-| mini.notify      | Show notifications                   | [README](readmes/mini-notify.md)      | [Help file](doc/mini-notify.txt)      |
-| mini.starter     | Start screen                         | [README](readmes/mini-starter.md)     | [Help file](doc/mini-starter.txt)     |
-| mini.statusline  | Statusline                           | [README](readmes/mini-statusline.md)  | [Help file](doc/mini-statusline.txt)  |
-| mini.tabline     | Tabline                              | [README](readmes/mini-tabline.md)     | [Help file](doc/mini-tabline.txt)     |
-| mini.trailspace  | Trailspace (highlight and remove)    | [README](readmes/mini-trailspace.md)  | [Help file](doc/mini-trailspace.txt)  |
-
-##### Other Miscellaneous
-
-| Module     | Description                | Overview                        | Details                         |
-| ---------- | -------------------------- | ------------------------------- | ------------------------------- |
-| mini.doc   | Generate Neovim help files | [README](readmes/mini-doc.md)   | [Help file](doc/mini-doc.txt)   |
-| mini.fuzzy | Fuzzy matching             | [README](readmes/mini-fuzzy.md) | [Help file](doc/mini-fuzzy.txt) |
-| mini.test  | Test Neovim plugins        | [README](readmes/mini-test.md)  | [Help file](doc/mini-test.txt)  |
-
-## New Ones
-
-Need to review and install [Copilot-Chat](https://github.com/CopilotC-Nvim/CopilotChat.nvim)
-works to some extent but `Copilot` itself is not working well in the new
-Neovim versions
-
-Switched to `avante` temporarily
-
-## Revisions needed
-
-`:checkhealth` will denote all teh deprecated items and Warnings!!
-
-As of writing this document,
-
-vim.deprecated: require("vim.deprecated.health").check()
-
-- WARNING vim.tbl_flatten is deprecated. Feature will be removed in Nvim 0.13
-  - ADVICE:
-    - use vim.iter(…):flatten():totable() instead.
-
-- ⚠️ WARNING vim.validate is deprecated. Feature will be removed in Nvim 1.0
-  - ADVICE:
-    - use vim.validate(name, value, validator, optional_or_msg) instead.
+`lua/config/options.lua` has two temporary workarounds, for `vim.F.if_nil` and
+`vim.uri_from_bufnr`. Some plugins still call these, and Neovim 0.15 removes them.
+Delete the workarounds once the plugins stop using them.

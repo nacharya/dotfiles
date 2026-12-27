@@ -1,37 +1,5 @@
 return {
   {
-    "github/copilot.vim",
-    lazy = false,
-    init = function()
-      -- Run the language server bundled with the plugin instead of fetching it
-      -- via `npx`, and run it with a known-good system Node. A `node` earlier
-      -- on PATH (e.g. ~/.local/bin) may not be runnable on this OS, which makes
-      -- the client quit with exit code 126; `npx` would hit the same `node`.
-      vim.g.copilot_npx = false
-      for _, node in ipairs({ "/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node" }) do
-        if vim.fn.executable(node) == 1 then
-          vim.g.copilot_node_command = node
-          break
-        end
-      end
-    end,
-    config = function()
-      -- Disable default Tab mapping so it doesn't conflict with completion
-      vim.g.copilot_no_tab_map = true
-      -- Accept suggestion with Ctrl+J (like VS Code's Tab accept)
-      vim.keymap.set("i", "<C-j>", 'copilot#Accept("\\<CR>")', {
-        expr = true,
-        replace_keycodes = false,
-        desc = "Copilot: Accept suggestion",
-      })
-      -- Cycle suggestions (<C-[> is the same byte as <Esc>, so use Alt instead)
-      vim.keymap.set("i", "<M-]>", "<Plug>(copilot-next)", { desc = "Copilot: Next suggestion" })
-      vim.keymap.set("i", "<M-[>", "<Plug>(copilot-previous)", { desc = "Copilot: Previous suggestion" })
-      -- Dismiss suggestion
-      vim.keymap.set("i", "<C-e>", "<Plug>(copilot-dismiss)", { desc = "Copilot: Dismiss suggestion" })
-    end,
-  },
-  {
     -- Claude Code IDE integration: runs the `claude` CLI in a split and speaks the
     -- same protocol as the VS Code extension (selection context, diff review, /ide).
     "coder/claudecode.nvim",

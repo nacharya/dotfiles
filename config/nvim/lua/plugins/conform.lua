@@ -24,8 +24,6 @@ return {
       json = { 'prettier' },
       yaml = { 'prettier' },
       markdown = { 'prettier' },
-      terraform = { 'terraform_fmt' },
-      tf = { 'terraform_fmt' },
     },
     -- Fall back to LSP formatting for filetypes without a configured formatter.
     format_on_save = function(bufnr)

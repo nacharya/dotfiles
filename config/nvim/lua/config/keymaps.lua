@@ -107,12 +107,17 @@ end, { desc = '[T]oggle [D]iagnostics' })
 
 
 -- Diagnostic keymaps
--- 0.11+: goto_prev/goto_next are deprecated in favour of vim.diagnostic.jump
+-- 0.12+: jump's `float` option is deprecated in favour of the `on_jump` callback
+local function show_diagnostic_float(diagnostic, bufnr)
+  if diagnostic then
+    vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false }
+  end
+end
 vim.keymap.set('n', '[d', function()
-  vim.diagnostic.jump { count = -1, float = true }
+  vim.diagnostic.jump { count = -1, on_jump = show_diagnostic_float }
 end, { desc = 'Go to previous diagnostic message' })
 vim.keymap.set('n', ']d', function()
-  vim.diagnostic.jump { count = 1, float = true }
+  vim.diagnostic.jump { count = 1, on_jump = show_diagnostic_float }
 end, { desc = 'Go to next diagnostic message' })
 vim.keymap.set('n', '<leader>d', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostics list' })
