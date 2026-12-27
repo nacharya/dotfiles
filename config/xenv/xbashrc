@@ -41,6 +41,13 @@ fi
 # Sometimes Neovim fails with MallocStackLogging set
 unset MallocStackLogging
 
+# Raise a low soft limit on open files (macOS defaults to 256; Neovim warns about it)
+_nofile=$(ulimit -Sn)
+if [ "$_nofile" != "unlimited" ] && [ "$_nofile" -lt 8192 ]; then
+  ulimit -Sn 8192 2>/dev/null
+fi
+unset _nofile
+
 # --- Environment defaults + language environments (see env.sh) ---
 if [ -f ~/.config/xenv/env.sh ]; then
   . ~/.config/xenv/env.sh
