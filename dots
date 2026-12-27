@@ -181,7 +181,7 @@ function remove_base() {
     fi
 }
 
-PKGLIST="git tmux neovim fish curl kitty rustup golang kubectl ranger"
+PKGLIST="git tmux neovim tree-sitter-cli fish curl kitty rustup golang kubectl ranger"
 
 function install_pkg() {
   echo "install_pkg" $1
@@ -196,12 +196,15 @@ function install_pkg() {
     for p in ${PKGLIST}
     do
       # apt's neovim is too old for config/nvim (needs 0.12+); install the release build instead
-      if [ "$p" == "neovim" ]; then
+      # same for the tree-sitter CLI, which compiles the treesitter parsers
+      if [ "$p" == "neovim" ] || [ "$p" == "tree-sitter-cli" ]; then
         continue
       fi
       sudo apt install $p -y
     done
+    sudo apt install build-essential -y # C compiler for the treesitter parsers
     ./env/install-nvim.sh
+    ./env/install-tree-sitter.sh
   fi
   rustup default stable
 }
