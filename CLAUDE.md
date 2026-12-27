@@ -25,7 +25,7 @@ make run          # Run container with dotfiles mounted at /data
 make shell        # Open shell in running container
 make stop         # Stop running container
 make logs         # View container logs
-make clean        # Remove data volume
+make clean        # Remove the test container and image
 ```
 
 ### Linting

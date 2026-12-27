@@ -47,8 +47,10 @@ save:
 rmi:
 	$(DOCKER) rmi $(DOTENV_IMAGE):$(DOTENV_VERSION)
 
+# Only removes Docker objects. Never delete $(DATAVOL): it is this repo.
 clean:
-	rm -rf $(DATAVOL)
+	-$(DOCKER) rm -f $(DOTENV_CTR)
+	-$(DOCKER) rmi -f $(DOTENV_IMAGE):$(DOTENV_VERSION)
 
 # TODO: this needs to change for dockerhub
 publish:
