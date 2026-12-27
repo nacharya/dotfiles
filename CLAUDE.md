@@ -13,6 +13,7 @@ Personal dotfiles repository managing development environment configurations for
 ./dots install pkg [name...]     # Install system packages (homebrew on macOS, apt on Linux; default: all)
 ./dots remove pkg <name...>|--all  # --all keeps git and curl
 ./dots install base    # Copy configs to ~/.config/ (nvim, tmux, kitty, ranger, xenv)
+./dots remove base     # Saves to ~/.xbackup/<date>-pre-remove first
 ./dots install cloud [aws|azure|gcloud]  # Copy cloud configs to ~/.aws, ~/.azure, ~/.config/gcloud (never overwrites)
 ./dots remove cloud [aws|azure|gcloud]   # Saves to ~/.xbackup/<date>-pre-remove first
 ./dots show [base|cloud|pkg|<config>]    # Display current configuration status

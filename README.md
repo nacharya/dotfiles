@@ -101,7 +101,8 @@ files such as `~/.config/xenv/.env` from the backup
 % ./dots backup && ./dots remove base && ./dots install base
 ```
 
-To remove the base components
+To remove the base components. They are first saved to
+`~/.xbackup/<date>-pre-remove/`, and the command to undo it is printed
 ```bash
 % ./dots remove base
 ```

@@ -60,7 +60,7 @@ END
 
 remove_help() {
   cat <<END
-Usage: dots remove base
+Usage: dots remove base                backs up first
        dots remove cloud [name...]     default: all; backs up first
        dots remove pkg <name...>
        dots remove pkg --all           everything except: $PKG_KEEP

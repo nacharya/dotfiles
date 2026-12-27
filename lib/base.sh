@@ -79,8 +79,17 @@ END
   log "Wrote $dir/.luarc.json"
 }
 
+# Back up, then delete. The configs can hold local-only files, such as
+# xenv/.env, so nothing is deleted unless the backup verified.
 base_remove() {
-  local entry file failed=0
+  local entry file backup failed=0
+  backup=$(base_entries | sed 's#^#.config/#' | snapshot_before_remove) || exit $?
+  if [ -z "$backup" ]; then
+    log "Nothing to remove for: base"
+    return
+  fi
+  log "Backed up to $backup"
+
   for entry in $(base_entries); do
     path_exists "$CONFIG_HOME/$entry" || continue
     if [ "$entry" = git ]; then
@@ -94,6 +103,7 @@ base_remove() {
     fi
     log "Removed the $entry config"
   done
+  log "To undo: ./dots restore $(basename "$backup")"
   [ "$failed" -eq 0 ] || die "some configs could not be removed"
 }
 

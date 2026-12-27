@@ -52,10 +52,9 @@ cloud_install() {
 cloud_remove() {
   local providers provider dest backup failed=0
   providers=$(cloud_select "$@") || exit $?
-  backup=$(new_backup_dir -pre-remove)
-  for provider in $providers; do cloud_dest "$provider"; done |
-    snapshot_paths "$backup" || die "backup failed; nothing removed"
-  if [ ! -d "$backup" ]; then
+  backup=$(for provider in $providers; do cloud_dest "$provider"; done |
+    snapshot_before_remove) || exit $?
+  if [ -z "$backup" ]; then
     log "Nothing to remove for: $providers"
     return
   fi

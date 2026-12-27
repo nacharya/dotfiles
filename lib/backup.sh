@@ -71,6 +71,15 @@ snapshot_paths() {
   done
 }
 
+# Save the paths read from stdin (relative to $HOME) before a remove command
+# deletes them. Prints the backup dir, or nothing if none of the paths exist.
+snapshot_before_remove() {
+  local dest
+  dest=$(new_backup_dir -pre-remove)
+  snapshot_paths "$dest" || die "backup failed; nothing removed"
+  if [ -d "$dest" ]; then echo "$dest"; fi
+}
+
 all_backups() {
   local dir
   for dir in "$BACKUP_ROOT"/[0-9]*-[0-9]*; do

@@ -82,6 +82,8 @@ anything runs.
 ## Base
 
 - Install behaves as it does today.
+- Remove first backs up to `~/.xbackup/<date>-pre-remove/`, as cloud does. If that
+  fails, nothing is deleted.
 - Remove deletes what install created, now including `~/.config/starship.toml`.
   In the shared `~/.config/git`, only files that come from this repo are deleted.
   `~/.bash_profile` is left alone, as today.

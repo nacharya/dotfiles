@@ -121,6 +121,35 @@ backups() { ls "$HOME/.xbackup"; }
   [ -f "$HOME/.bash_profile" ]
 }
 
+@test "remove base backs up first, and can be undone by name" {
+  dots install base
+  echo local-only > "$HOME/.config/xenv/.env"
+  dots remove base
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/.config/xenv" ]
+  [ "$(cat "$HOME"/.xbackup/*-pre-remove/.config/xenv/.env)" = local-only ]
+  dots restore "$(backups)"
+  [ "$status" -eq 0 ]
+  [ "$(cat "$HOME/.config/xenv/.env")" = local-only ]
+}
+
+@test "remove base deletes nothing if the backup fails" {
+  dots install base
+  echo "not a directory" > "$HOME/.xbackup"
+  dots remove base
+  [ "$status" -eq 1 ]
+  [ -f "$HOME/.config/xenv/xbashrc" ]
+  [ -f "$HOME/.config/git/personal.gitconfig" ]
+}
+
+@test "remove with nothing installed makes no backup" {
+  dots remove base
+  [ "$status" -eq 0 ]
+  dots remove cloud
+  [ "$status" -eq 0 ]
+  [ -z "$(backups)" ]
+}
+
 # --- cloud ------------------------------------------------------------------
 
 @test "install cloud installs all providers" {
