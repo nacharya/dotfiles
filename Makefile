@@ -32,6 +32,12 @@ ruff:
 ruff-fix:
 	ruff check --fix $(DOTENV_PYTHON) 
 
+# Needs shellcheck and bats. Uses a temporary $HOME and fake package managers.
+.PHONY: test
+test:
+	shellcheck -x dots lib/*.sh
+	bats tests/dots.bats
+
 stop:
 	$(DOCKER) stop $(DOTENV_CTR)
 

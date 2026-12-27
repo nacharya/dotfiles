@@ -1,504 +1,143 @@
 #!/bin/bash
+#
+# dots: install and manage the configs in this repo.
+# Commands are parsed here; the work is done in lib/. Runs on bash 3.2 (macOS).
 
-function usage() {
-    echo $0 "< commands > < components >"
-    echo $0 "[ show | install | remove | backup | restore ] [ cloud | base ]"
-    echo "Commands:"
-    echo "         show"
-    echo "         install"
-    echo "         remove"
-    echo "         backup   [ base | cloud | all | list ]  -> ~/.xbackup/YYYYMMDD-HHMMSS/"
-    echo "         restore  [ latest | YYYYMMDD-HHMMSS ]"
-    echo "Components:"
-    echo "         cloud"
-    echo "         base"
+set -uo pipefail
+
+DOTS_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
+
+# shellcheck source=lib/common.sh
+source "$DOTS_DIR/lib/common.sh" || exit 1
+# shellcheck source=lib/base.sh
+source "$DOTS_DIR/lib/base.sh" || exit 1
+# shellcheck source=lib/cloud.sh
+source "$DOTS_DIR/lib/cloud.sh" || exit 1
+# shellcheck source=lib/pkg.sh
+source "$DOTS_DIR/lib/pkg.sh" || exit 1
+# shellcheck source=lib/backup.sh
+source "$DOTS_DIR/lib/backup.sh" || exit 1
+
+usage() {
+  cat <<END
+Usage: dots <command> [component] [name...]
+
+Commands:
+  show     [base|cloud|pkg|<config>]    what is installed (default: everything)
+  install  base|cloud|pkg [name...]     install a component, or parts of it
+  remove   base|cloud|pkg [name...]     remove a component, or parts of it
+  backup   [base|cloud|all|list]        save to ~/.xbackup/<date>/ (default: base)
+  restore  [latest|<backup name>]       put a backup back (default: latest)
+
+Components:
+  base     configs in ~/.config, and the ~/.bash_profile hook
+  cloud    cloud CLI configs: $CLOUD_PROVIDERS
+  pkg      command-line tools, from Homebrew or apt
+
+Run 'dots <command> --help' for details.
+END
 }
 
-function versions() {
-  echo "versions:"
-  git --version
-  tmux -V 
-  nvim --version
-  fish --version
-  curl --version
-  kitty --version
-  ghostty --version
-  rustc --version
-  go version
-  ranger --version
-#  kubectl version
+show_help() {
+  cat <<END
+Usage: dots show                       everything
+       dots show base|cloud|pkg        one component
+       dots show cloud|pkg <name>...   parts of it
+       dots show <config>              the files of one config, e.g. nvim
+END
 }
 
+install_help() {
+  cat <<END
+Usage: dots install base
+       dots install cloud [name...]    default: all; never overwrites
+       dots install pkg   [name...]    default: all
 
-function show() {
-  echo "show" $1
+  cloud names: $CLOUD_PROVIDERS
+  pkg names:   $PKG_LIST
+END
+}
 
-  case $1 in
-    "nvim")
-      if [ -d ~/.config/nvim ]; then
-        ls -l ~/.config/nvim/
-      else
-        echo "~/.config/nvim" "not found"
-      fi
-      ;;
-    "tmux")
-        if [ -d ~/.config/tmux ]; then
-            ls -l ~/.config/tmux/
-        else
-            echo "~/.config/tmux" "not found"
-        fi
-        ;;
-    "kitty")
-        if [ -d ~/.config/kitty ]; then
-            ls -l ~/.config/kitty/
-        else
-            echo "~/.config/kitty" "not found"
-        fi
-        ;;
-    "ghostty")
-        if [ -d ~/.config/ghostty ]; then
-            ls -l ~/.config/ghostty/
-        else
-            echo "~/.config/ghostty" "not found"
-        fi
-        ;;
-    "xenv")
-        if [ -d ~/.config/xenv ]; then
-            ls -l ~/.config/xenv/
-        else
-            echo "~/.config/xenv" "not found"
-        fi
-        ;;
-    "ranger")
-        if [ -d ~/.config/ranger ]; then
-            ls -l ~/.config/ranger/
-        else
-            echo "~/.config/ranger" "not found"
-        fi
-        ;;
+remove_help() {
+  cat <<END
+Usage: dots remove base                backs up first
+       dots remove cloud [name...]     default: all; backs up first
+       dots remove pkg <name...>
+       dots remove pkg --all           everything except: $PKG_KEEP
+
+  cloud names: $CLOUD_PROVIDERS
+  pkg names:   $PKG_LIST
+END
+}
+
+cmd_show() {
+  local component=${1:-all}
+  [ $# -eq 0 ] || shift
+  case $component in
+    all) base_show && cloud_show && pkg_show ;;
+    base) no_more_args "$@" && base_show ;;
+    cloud) cloud_show "$@" ;;
+    pkg) pkg_show "$@" ;;
     *)
-        echo "Checking ~/.config"
-        ls -ld ~/.config/nvim/
-        ls -ld ~/.config/tmux/
-        ls -ld ~/.config/kitty/
-        if [ -d ~/.config/ghostty/ ]; then
-          ls -ld ~/.config/ghostty/
-        fi
-        if [ -d ~/.config/xenv/ ]; then
-          ls -ld ~/.config/xenv/
-        else
-          echo "~/.config/xenv" "not found"
-        fi
+      # shellcheck disable=SC2046 # names have no spaces
+      in_list "$component" $(base_entries) || usage_error "unknown component: $component"
+      no_more_args "$@" && base_show_entry "$component"
+      ;;
   esac
-  versions
 }
 
-
-# Generate .luarc.json for lua-language-server from the local Neovim, so the
-# paths are right on every machine (Homebrew, /opt/nvim-linux-*, Docker).
-# Written to ~/.config/nvim (Neovim, or Claude Code started there) and to the
-# repo root (Claude Code started in this repo). Both are gitignored.
-function gen_luarc() {
-    if ! command -v nvim >/dev/null 2>&1; then
-        echo "gen_luarc: nvim not found, skipping .luarc.json"
-        return 0
-    fi
-    local rt data
-    rt=$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' -c q 2>/dev/null)
-    data=$(nvim --clean --headless -c 'lua io.write(vim.fn.stdpath("data"))' -c q 2>/dev/null)
-    if [ -z "$rt" ]; then
-        echo "gen_luarc: could not read VIMRUNTIME, skipping .luarc.json"
-        return 0
-    fi
-    # Homebrew reports the versioned Cellar path, which vanishes after
-    # `brew upgrade neovim`; use the stable opt/ link instead.
-    rt=$(printf '%s' "$rt" | sed -E 's#/Cellar/neovim/[^/]+/#/opt/neovim/#')
-
-    # $1 = target dir, $2 = path prefix of the nvim lua/ folder relative to $1
-    _write_luarc() {
-        cat > "$1/.luarc.json" <<EOF
-{
-  "\$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
-  "runtime": {
-    "version": "LuaJIT",
-    "path": ["$2lua/?.lua", "$2lua/?/init.lua"]
-  },
-  "diagnostics": { "globals": ["vim"] },
-  "workspace": {
-    "library": ["$rt", "\${3rd}/luv/library", "$data/lazy"],
-    "checkThirdParty": false
-  },
-  "telemetry": { "enable": false }
-}
-EOF
-        echo "gen_luarc: wrote $1/.luarc.json"
-    }
-
-    if [ -d ~/.config/nvim ]; then
-        _write_luarc ~/.config/nvim ""
-    fi
-    if [ -d ./config/nvim ]; then
-        _write_luarc "$(pwd)" "config/nvim/"
-    fi
+# cmd_change <install|remove> [component] [name...]
+cmd_change() {
+  local action=$1 component=${2:-}
+  [ -n "$component" ] || usage_error "$action needs a component: base, cloud or pkg"
+  shift 2
+  case $component in
+    base) no_more_args "$@" && "base_$action" ;;
+    cloud | pkg) "${component}_$action" "$@" ;;
+    *) usage_error "unknown component: $component" ;;
+  esac
 }
 
-function install_base() {
-    echo "base" $1
-    mkdir -p ~/.config
-    cp -R ./config/* ~/.config
-    gen_luarc
-
-    if [ -f ~/.bash_profile ]; then
-        # Only append if xbashrc is not already sourced
-        if ! grep -q "xenv/xbashrc" ~/.bash_profile; then
-            cat ./env/bash_profile >> ~/.bash_profile
-        fi
-    else
-        cp ./env/bash_profile ~/.bash_profile
-    fi
+cmd_backup() {
+  local component=${1:-base}
+  [ $# -eq 0 ] || shift
+  no_more_args "$@"
+  case $component in
+    base | cloud) backup_create "$component" "$component" ;;
+    all) backup_create all base cloud ;;
+    list) backup_list ;;
+    *) usage_error "unknown component: $component" ;;
+  esac
 }
 
-
-function remove_base() {
-    echo "remove_base" $1
-    if [ -d ~/.config/xenv ]; then
-        rm -rf ~/.config/xenv
-    fi
-    if [ -d ~/.config/nvim ]; then
-        rm -rf ~/.config/nvim
-    fi
-    if [ -d ~/.config/tmux ]; then
-        rm -rf ~/.config/tmux
-    fi
-    if [ -d ~/.config/kitty ]; then
-        rm -rf ~/.config/kitty
-    fi
-    if [ -d ~/.config/ghostty ]; then
-        rm -rf ~/.config/ghostty
-    fi
-    if [ -d ~/.config/ranger ]; then
-        rm -rf ~/.config/ranger
-    fi
+cmd_restore() {
+  local name=${1:-latest}
+  [ $# -eq 0 ] || shift
+  no_more_args "$@"
+  backup_restore "$name"
 }
 
-PKGLIST="git tmux neovim tree-sitter-cli fish curl kitty rustup golang kubectl ranger"
+no_more_args() { [ $# -eq 0 ] || usage_error "unexpected argument: $1"; }
 
-function install_pkg() {
-  echo "install_pkg" $1
-  OS=`uname -s`
-  if [ $OS ==  "Darwin" ]; then
-    for p in ${PKGLIST}
-    do
-      brew install $p
-    done
+main() {
+  local command=${1:-} arg
+  if [ -z "$command" ] || is_help "$command"; then
+    usage
+    return
   fi
-  if [ $OS == "Linux" ]; then
-    for p in ${PKGLIST}
-    do
-      # apt's neovim is too old for config/nvim (needs 0.12+); install the release build instead
-      # same for the tree-sitter CLI, which compiles the treesitter parsers
-      if [ "$p" == "neovim" ] || [ "$p" == "tree-sitter-cli" ]; then
-        continue
-      fi
-      sudo apt install $p -y
-    done
-    sudo apt install build-essential -y # C compiler for the treesitter parsers
-    ./env/install-nvim.sh
-    ./env/install-tree-sitter.sh
-  fi
-  rustup default stable
-}
-
-function remove_pkg() {
-    echo "remove_pkg" $1
-    OS=`uname -s`
-    if [ $OS ==  "Darwin" ]; then
-        for p in ${PKGLIST}
-        do
-            brew uninstall $p
-        done
+  shift
+  in_list "$command" show install remove backup restore ||
+    usage_error "unknown command: $command"
+  for arg in "$@"; do
+    if is_help "$arg"; then
+      "${command}_help"
+      return
     fi
-    if [ $OS == "Linux" ]; then
-        for p in ${PKGLIST}
-        do
-            sudo apt remove $p -y
-        done
-    fi
+  done
+  case $command in
+    install | remove) cmd_change "$command" "$@" ;;
+    *) "cmd_$command" "$@" ;;
+  esac
 }
 
-
-function install_ohmyfish() {
-  echo "Installing ohmyfish"
-  curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install | fish
-
-}
-
-function install_cloud() {
-    echo "cloud" $1 $2
-    if [ ! -d ~/.aws ]; then
-        cp -R cloud/aws ~/.aws/
-    fi
-    if [ ! -d ~/.azure ]; then
-        cp -R cloud/azure ~/.azure/
-    fi
-}
-
-function remove_cloud() {
-    echo "remove_cloud" $1 
-    if [ -d ~/.aws ]; then
-        rm -rf ~/.aws
-    fi
-    if [ -d ~/.azure ]; then
-        rm -rf ~/.azure
-    fi
-    if [ -d ~/.config/gcloud ]; then
-        rm -rf ~/.config/gcloud
-    fi
-}
-
-function install() {
-    echo "install" $1 $2
-
-    case $1 in
-        "cloud")
-            shift
-            install_cloud $2
-            exit 0
-            ;;
-        "base")
-            shift
-            install_base $2
-            exit 0
-            ;;
-        "pkg")
-            shift
-            install_pkg $2
-            exit 0
-            ;;
-        -h | --help)
-            echo "install [ cloud | base | pkg ]"
-            exit 0
-	        ;;
-        *)
-            echo "Unknown: " $1
-            exit 1
-    esac
-}
-
-function remove() {
-    echo "remove" $1 $2
-
-    case $1 in
-        "base")
-            shift
-            remove_base $2
-            exit 0
-            ;;
-        "cloud")
-            shift 
-            remove_cloud $2
-            exit 0
-            ;;
-        "pkg")
-            shift
-            remove_pkg $2
-            exit 0
-            ;;
-        -h | --help)
-            echo "remove [ cloud | base ]"
-            exit 0
-	    ;;
-        *)
-            echo "Unknown: " $1
-            exit 1
-    esac
-
-}
-
-# Backups live in dated folders: ~/.xbackup/YYYYMMDD-HHMMSS/
-# mirroring $HOME (e.g. <backup>/.config/nvim, <backup>/.bash_profile).
-# A restore first snapshots the current files to <date>-pre-restore/.
-BACKUP_ROOT=~/.xbackup
-DOTS_DIR=$(cd "$(dirname "$0")" && pwd)
-
-# Paths (relative to $HOME) that each component manages
-function backup_paths() {
-    case $1 in
-        "base")
-            # everything `install base` puts in ~/.config, plus shell/git profiles
-            for p in "$DOTS_DIR"/config/*; do
-                echo ".config/$(basename "$p")"
-            done
-            echo ".bash_profile"
-            echo ".gitconfig"
-            ;;
-        "cloud")
-            echo ".aws"
-            echo ".azure"
-            ;;
-    esac
-}
-
-function all_backups() {
-    ls -1d "$BACKUP_ROOT"/[0-9]*-[0-9]* 2>/dev/null
-}
-
-# newest real backup (pre-restore snapshots are only used when named)
-function latest_backup() {
-    all_backups | grep -v -- '-pre-restore$' | tail -1
-}
-
-# top-level paths a backup holds, e.g. .config/nvim .gitconfig .aws
-function backup_contents() {
-    (cd "$1" && { find . -mindepth 1 -maxdepth 1 -not -name .config
-                  [ -d .config ] && find ./.config -mindepth 1 -maxdepth 1; } | sed 's#^\./##' | sort)
-}
-
-function list_backups() {
-    local b
-    if [ -z "$(all_backups)" ]; then
-        echo "No backups in $BACKUP_ROOT"
-        return
-    fi
-    for b in $(all_backups); do
-        echo "$(basename "$b")  $(du -sh "$b" | cut -f1)  $(backup_contents "$b" | tr '\n' ' ')"
-    done
-}
-
-# Copy the given components' paths into a new dated backup and verify it.
-# Prints the backup folder on success.
-function make_backup() {
-    local dest c p count=0
-    dest="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
-    if [ -e "$dest" ]; then
-        sleep 1
-        dest="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
-    fi
-    for c in "$@"; do
-        for p in $(backup_paths "$c"); do
-            if [ -e ~/"$p" ]; then
-                mkdir -p "$dest/$(dirname "$p")"
-                cp -Rp ~/"$p" "$dest/$p"
-                if ! diff -rq ~/"$p" "$dest/$p" >/dev/null 2>&1; then
-                    echo "Backup of ~/$p did not verify; left $dest for inspection" >&2
-                    return 1
-                fi
-                count=$((count + 1))
-            fi
-        done
-    done
-    if [ $count -eq 0 ]; then
-        echo "Nothing to back up for: $*" >&2
-        return 1
-    fi
-    echo "$dest"
-}
-
-function backup() {
-    local comp=${1:-base} dest
-    case $comp in
-        "base" | "cloud")
-            dest=$(make_backup "$comp") || exit 1
-            ;;
-        "all")
-            dest=$(make_backup base cloud) || exit 1
-            ;;
-        "list")
-            list_backups
-            return
-            ;;
-        -h | --help)
-            echo "backup [ base | cloud | all | list ]   (default: base)"
-            echo "  creates $BACKUP_ROOT/YYYYMMDD-HHMMSS/"
-            return
-            ;;
-        *)
-            echo "Unknown: $comp  (backup [ base | cloud | all | list ])" >&2
-            exit 1
-            ;;
-    esac
-    echo "Backed up $comp to $dest"
-    backup_contents "$dest" | sed 's#^#  ~/#'
-}
-
-function restore() {
-    local name=${1:-latest} src safety p paths
-    case $name in
-        -h | --help)
-            echo "restore [ latest | <YYYYMMDD-HHMMSS> ]   (default: latest)"
-            echo "  replaces each path held in the backup; current files are"
-            echo "  snapshotted to $BACKUP_ROOT/<date>-pre-restore first"
-            return
-            ;;
-        "latest" | "base")
-            src=$(latest_backup)
-            ;;
-        *)
-            src="$BACKUP_ROOT/$name"
-            ;;
-    esac
-    if [ -z "$src" ] || [ ! -d "$src" ]; then
-        echo "No backup found ($name). See: $0 backup list" >&2
-        exit 1
-    fi
-    paths=$(backup_contents "$src")
-
-    # safety net: snapshot what is there now before replacing it
-    safety="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-pre-restore"
-    if [ -e "$safety" ]; then
-        sleep 1
-        safety="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-pre-restore"
-    fi
-    for p in $paths; do
-        if [ -e ~/"$p" ]; then
-            mkdir -p "$safety/$(dirname "$p")"
-            cp -Rp ~/"$p" "$safety/$p" || { echo "Could not snapshot ~/$p; nothing restored" >&2; exit 1; }
-        fi
-    done
-    [ -d "$safety" ] && echo "Current files saved to $safety"
-
-    for p in $paths; do
-        rm -rf ~/"$p"
-        mkdir -p ~/"$(dirname "$p")"
-        cp -Rp "$src/$p" ~/"$p"
-        echo "  restored ~/$p"
-    done
-    echo "Restored from $src"
-}
-
-UTIL=$(basename $0)
-
-if [ $# -eq 0 ]; then
-	usage
-	exit 0
-fi
-
-case $1 in
-    "show")
-        shift
-        show "$@"
-        exit 0
-        ;;
-    "install")
-        shift
-        install "$@"
-        exit 0
-        ;;
-    "remove")
-        shift
-        remove "$@"
-        exit 0
-        ;;
-    "backup")
-	shift
-	backup "$@"
-	exit 0
-	;;
-    "restore")
-	shift
-	restore "$@"
-	exit 0
-	;;
-    -h | --help)
-        usage
-esac
+main "$@"

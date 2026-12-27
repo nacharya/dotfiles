@@ -10,16 +10,20 @@ Personal dotfiles repository managing development environment configurations for
 
 ### Installation
 ```bash
-./dots install pkg     # Install system packages (homebrew on macOS, apt on Linux)
+./dots install pkg [name...]     # Install system packages (homebrew on macOS, apt on Linux; default: all)
+./dots remove pkg <name...>|--all  # --all keeps git and curl
 ./dots install base    # Copy configs to ~/.config/ (nvim, tmux, kitty, ranger, xenv)
-./dots install cloud   # Copy cloud credentials to ~/.aws/, ~/.azure/, etc.
-./dots show            # Display current configuration status
+./dots remove base     # Saves to ~/.xbackup/<date>-pre-remove first
+./dots install cloud [aws|azure|gcloud]  # Copy cloud configs to ~/.aws, ~/.azure, ~/.config/gcloud (never overwrites)
+./dots remove cloud [aws|azure|gcloud]   # Saves to ~/.xbackup/<date>-pre-remove first
+./dots show [base|cloud|pkg|<config>]    # Display current configuration status
 ./dots backup [base|cloud|all|list]   # Dated backup to ~/.xbackup/YYYYMMDD-HHMMSS/ (default: base)
 ./dots restore [latest|<date>]        # Replace paths from a backup; snapshots current to <date>-pre-restore first
 ```
 
-### Testing (Docker-based)
+### Testing
 ```bash
+make test         # shellcheck + bats tests for ./dots (temporary $HOME, fake brew/apt)
 make              # Build Docker image (dotenv:latest)
 make run          # Run container with dotfiles mounted at /data
 make shell        # Open shell in running container
@@ -37,7 +41,9 @@ make ruff-fix     # Auto-fix Python issues
 ## Architecture
 
 ### Core Structure
-- `dots` — Main bash script; handles install/remove/backup/restore for `base`, `cloud`, and `pkg` components
+- `dots` — Entry point: usage, argument parsing and dispatch. Must run on bash 3.2 (macOS). Exit codes: 0 ok, 1 failed, 2 bad usage
+- `lib/` — The work behind `dots`: `common.sh` (helpers), `base.sh`, `cloud.sh` (provider table), `pkg.sh` (package list, brew/apt), `backup.sh`
+- `tests/dots.bats` — Behaviour tests for `dots`
 - `config/` — Tool-specific configuration directories, each installed to `~/.config/<tool>/`
 - `env/` — Shell profile files (`gitconfig`, `bash_profile`)
 - `cloud/` — Cloud provider configs (AWS, Azure, GCP), installed to `~/.<provider>/`
@@ -68,4 +74,4 @@ Language servers are external binaries (brew/rustup), not managed by Mason: lua-
 - `aliases` — Defines `vim→nvim`, tmux shortcuts, ranger
 
 ### Testing Strategy
-The Dockerfile serves as the integration test: it installs all system dependencies and runs `./dots install base` to verify configs can be installed cleanly. Run `make` + `make run` to test changes in an isolated environment.
+`make test` covers the `dots` script. The Dockerfile serves as the integration test: it installs all system dependencies and runs `./dots install base` to verify configs can be installed cleanly. Run `make` + `make run` to test changes in an isolated environment.
