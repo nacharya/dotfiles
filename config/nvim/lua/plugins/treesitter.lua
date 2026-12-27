@@ -85,11 +85,11 @@ return {
       end, { desc = 'Prev class end' })
 
       -- ── Swap parameters ────────────────────────────────────────────────
-      vim.keymap.set('n', '<leader>a', function()
+      vim.keymap.set('n', '<leader>an', function()
         swap.swap_next('@parameter.inner', 'textobjects')
       end, { desc = 'Swap with next parameter' })
 
-      vim.keymap.set('n', '<leader>A', function()
+      vim.keymap.set('n', '<leader>ap', function()
         swap.swap_previous('@parameter.inner', 'textobjects')
       end, { desc = 'Swap with previous parameter' })
     end,

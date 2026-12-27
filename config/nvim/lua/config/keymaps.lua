@@ -57,7 +57,7 @@ vim.keymap.set('n', '<leader>-', '<C-x>', opts) -- decrement
 vim.keymap.set('n', '<leader>v', '<C-w>v', opts)      -- split window vertically
 vim.keymap.set('n', '<leader>h', '<C-w>s', opts)      -- split window horizontally
 vim.keymap.set('n', '<leader>se', '<C-w>=', opts)     -- make split windows equal width & height
-vim.keymap.set('n', '<leader>xs', ':close<CR>', opts) -- close current split window
+vim.keymap.set('n', '<leader>sx', ':close<CR>', opts) -- close current split window
 
 -- Navigate between splits
 vim.keymap.set('n', '<C-k>', ':wincmd k<CR>', opts)
@@ -99,11 +99,11 @@ vim.keymap.set('n', '<leader>Y', [["+Y]])
 -- Toggle diagnostics
 local diagnostics_active = true
 
-vim.keymap.set('n', '<leader>do', function()
+vim.keymap.set('n', '<leader>td', function()
   diagnostics_active = not diagnostics_active
   -- 0.10+: vim.diagnostic.enable takes a boolean; disable() is removed
   vim.diagnostic.enable(diagnostics_active)
-end)
+end, { desc = '[T]oggle [D]iagnostics' })
 
 
 -- Diagnostic keymaps
@@ -145,5 +145,5 @@ end, { noremap = true, silent = true, desc = 'Insert random string from /dev/ura
 
 -- Hex Editor
 -- Start editor as `% vim -b filename`
-vim.keymap.set('n', '<leader>hex', ':%!xxd<CR>', { noremap = true, silent = false })
+vim.keymap.set('n', '<leader>Hex', ':%!xxd<CR>', { noremap = true, silent = false })
 vim.keymap.set('n', '<leader>rhex', ':%!xxd -r<CR>', { noremap = true, silent = false })

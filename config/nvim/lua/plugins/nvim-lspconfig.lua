@@ -4,7 +4,7 @@ return {
 
   -- How to add an LSP for a specific programming language?
   -- 1. Install the language server binary (brew, npm, cargo, ...).
-  -- 2. Add its <name> to the vim.lsp.enable list below, plus a vim.lsp.config(<name>, ...)
+  -- 2. Add <name> = '<binary>' to the servers table below, plus a vim.lsp.config(<name>, ...)
   --    call if it needs custom settings. Servers whose binary isn't on $PATH are skipped.
   -- Hint (find <name> here): https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
   -- See `:help lspconfig-nvim-0.11` for the vim.lsp.config/vim.lsp.enable API.
@@ -20,6 +20,10 @@ return {
     --     Place your compiler flags in the compile_flags.txt file, located in the root directory
     --     of your project. Each line in the file should contain a single compiler flag.
     -- src: https://clangd.llvm.org/installation#compile_commandsjson
+    vim.lsp.config('clangd', {
+      -- Default list minus 'c.doxygen'/'cpp.doxygen', which Neovim doesn't know
+      filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
+    })
     vim.lsp.config('gopls', {
       filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' }, -- This ensures gopls works with Go files
       settings = { -- Optional: Configure gopls settings
@@ -46,22 +50,28 @@ return {
       },
     })
 
-    vim.lsp.enable {
-      'clangd',
-      'gopls',
-      'bashls',
-      'rust_analyzer',
-      'hls',
-      'ocamllsp',
-      'ruby_lsp',
+    -- <name> = binary that must be on $PATH; servers without it are not enabled.
+    local servers = {
+      clangd = 'clangd',
+      gopls = 'gopls',
+      bashls = 'bash-language-server',
+      rust_analyzer = 'rust-analyzer',
+      hls = 'haskell-language-server-wrapper',
+      ocamllsp = 'ocamllsp',
+      ruby_lsp = 'ruby-lsp',
       -- src: https://docs.astral.sh/ruff/editors/setup/#neovim
-      'ruff',
+      ruff = 'ruff',
       -- TypeScript 7's native `tsc --lsp` (ts_ls needs the pre-7 JS tsserver)
-      'tsc',
-      'elixirls',
-      'tinymist',
-      'pylsp',
-      'lua_ls',
+      tsc = 'tsc',
+      elixirls = 'elixir-ls',
+      tinymist = 'tinymist',
+      pylsp = 'pylsp',
+      lua_ls = 'lua-language-server',
     }
+    for name, bin in pairs(servers) do
+      if vim.fn.executable(bin) == 1 then
+        vim.lsp.enable(name)
+      end
+    end
   end,
 }

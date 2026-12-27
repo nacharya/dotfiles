@@ -85,7 +85,7 @@ return {
         vim.keymap.set('n', '<leader>sm', builtin.marks, { desc = '[S]earch [M]arks' })
         vim.keymap.set('n', '<leader>gf', builtin.git_files, { desc = 'Search [G]it [F]iles' })
         vim.keymap.set('n', '<leader>gc', builtin.git_commits, { desc = 'Search [G]it [C]ommits' })
-        vim.keymap.set('n', '<leader>gcf', builtin.git_bcommits, { desc = 'Search [G]it [C]ommits for current [F]ile' })
+        vim.keymap.set('n', '<leader>gC', builtin.git_bcommits, { desc = 'Search [G]it [C]ommits for current [F]ile' })
         vim.keymap.set('n', '<leader>gb', builtin.git_branches, { desc = 'Search [G]it [B]ranches' })
         vim.keymap.set('n', '<leader>gs', builtin.git_status, { desc = 'Search [G]it [S]tatus (diff view)' })
         vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
@@ -95,11 +95,11 @@ return {
         vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
         vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]resume' })
         vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-        vim.keymap.set('n', '<leader>sds', function()
+        vim.keymap.set('n', '<leader>sy', function()
             builtin.lsp_document_symbols {
                 symbols = { 'Class', 'Function', 'Method', 'Constructor', 'Interface', 'Module', 'Property' },
             }
-        end, { desc = '[S]each LSP document [S]ymbols' })
+        end, { desc = '[S]earch LSP document s[Y]mbols' })
         vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
         vim.keymap.set('n', '<leader>s/', function()
             builtin.live_grep {
@@ -113,11 +113,11 @@ return {
                 previewer = false,
             })
         end, { desc = '[/] Fuzzily search in current buffer' })
-        vim.keymap.set("n", "<space>ep", function()
+        vim.keymap.set("n", "<leader>sp", function()
             require('telescope.builtin').find_files {
                 -- cwd = vim.fn.joinpath(vim.fn.stdpath("data'), "lazy")
             }
-        end, { desc = 'Explore Packages' })
+        end, { desc = '[S]earch [P]ackages' })
 
 
     end,

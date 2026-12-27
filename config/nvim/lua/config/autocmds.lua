@@ -25,3 +25,4 @@ vim.filetype.add { extension = { tf          = 'terraform' } }
 vim.filetype.add { extension = { tfvars      = 'terraform' } }
 vim.filetype.add { extension = { pipeline    = 'groovy'    } }
 vim.filetype.add { extension = { multibranch = 'groovy'    } }
+vim.filetype.add { extension = { gotmpl      = 'gotmpl'    } } -- Go templates (gopls)

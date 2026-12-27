@@ -1,3 +1,10 @@
+-- plenary, telescope-ui-select and bufferline still call vim.F.if_nil, which is
+-- deprecated in 0.13 and removed in 0.15. Point it at its replacement; drop this
+-- once those plugins have migrated. Must run before plugins load.
+if vim.nonnil then
+  vim.F.if_nil = vim.nonnil
+end
+
 vim.g.have_nerd_font = true -- Nerd Font glyphs are used throughout (lazy.nvim UI, lualine, alpha)
 vim.o.hlsearch = false -- Set highlight on search
 vim.wo.number = true -- Make line numbers default
